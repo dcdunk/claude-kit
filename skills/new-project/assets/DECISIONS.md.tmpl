@@ -143,6 +143,31 @@ Reviewed on: <date>
 
 - Deny rule tested by trying to trip it: <which rule>, on <date>, result: <blocked / not blocked>
 
+## Hard stops
+
+Which actions need a person, even when the agent is permitted to perform them. Classified by
+`scripts/hard-stop.sh`, which is called from `/slice`, `/ship`, and any autonomous fix. The
+list is in the `gate` skill's `references/hard-stop-list.md`.
+
+- Profile: standard / regulated  <regulated covers auth paths and regulated data; unset means regulated>
+- Escalation channel: <how an approval request actually reaches the owner>
+- If nobody answers: **the action does not happen** <the only correct default>
+- `scripts/hard-stop.sh --selftest` last passed: <date>
+- Project-specific rules in `scripts/hard-stops.project`: <this project's own irreversible things>
+
+**False positives observed**
+| Date | Rule that fired | What was actually happening |
+|---|---|---|
+| <...> | <...> | <...> |
+
+Logged, not fixed in the moment. A pattern here is evidence for a narrower rule, decided by
+the owner. Editing a rule to get past a stop is the failure the classifier exists to prevent.
+
+**Control changes** (hard-stop list, permission lists, sandbox, credential scope, subagent tools)
+| Date | What changed | Why | Decided by |
+|---|---|---|---|
+| <...> | <...> | <...> | <owner, never a retro> |
+
 ## Rollback
 
 - Signal that means roll back: <...>

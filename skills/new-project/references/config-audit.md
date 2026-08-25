@@ -80,6 +80,28 @@ reported as controls are controls.
 - [ ] **At least one deny rule has been tripped on purpose**, with a date and the result. An
       untested rule is a belief about a config file.
 
+## Hard stops
+
+- [ ] **`scripts/hard-stop.sh` exists, is executable, and is committed.** It is called from
+      three places; a missing copy fails quietly in all three.
+- [ ] **`--selftest` passes**, and the date is recorded in `DECISIONS.md`. The cases that must
+      NOT stop matter as much as the ones that must: a classifier that stops everything passes
+      a stop-only test and is useless.
+- [ ] **The base rules block matches the version the kit ships.** A diff there is a control
+      change, not a routine edit, and it is what a persisted injection would target.
+- [ ] **Callers treat a non-zero exit, an empty output, and a missing script as STOP.** Read
+      the call sites in `/slice`, `/ship`, and `/build` and confirm none of them proceeds on
+      an error.
+- [ ] **`scripts/hard-stops.project` is additive and well-formed**, if it exists. A malformed
+      line makes the classifier stop everything, which is the fail-closed behavior, but it
+      also means nobody is getting real classification until it is fixed.
+- [ ] **The escalation channel is recorded and has been tested once end to end.** An approval
+      path nobody has ever sent a message through is a diagram.
+- [ ] **The no-answer default is "the action does not happen."** Any other default converts
+      the whole list into a delay.
+- [ ] **The profile is set deliberately.** `standard` is a decision to record; unset defaults
+      to `regulated`, which is stricter on purpose.
+
 ## Secrets and ignores
 
 - [ ] **`.gitignore` covers env files** before the first commit: `.env`, `.env.*`,

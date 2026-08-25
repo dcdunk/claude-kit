@@ -4,7 +4,7 @@ description: Cut a spec into vertical slices that each ship and each can be veri
   write them to PLAN.md. Use after /spec, or when the current plan has gone stale.
 license: MIT
 metadata:
-  version: 0.9.0
+  version: 0.10.0
   stage: slice
 ---
 
@@ -73,7 +73,27 @@ credential or a new domain is a signal to re-run `/scope`, not a reason to widen
 Keep the whole plan on one page. If it doesn't fit, the v1 scope is too big and you should
 say that out loud rather than quietly writing a twenty-slice plan.
 
+## Run the plan through the classifier
+
+Before showing the plan, run each slice's "done when" and its permissions line through the
+hard-stop classifier:
+
+```bash
+scripts/hard-stop.sh --action "<slice N: done when ...>" --profile <standard|regulated>
+```
+
+This is not a second opinion on your plan. It catches the thing plan-reading is worst at: a
+twelve-item list where item nine quietly contains a delete, a migration, or an email send.
+Reading for intent and checking against a rule catch different things.
+
+Mark every slice that stops, with the rule ID, so the owner sees which parts of the plan need
+a decision before `/build` reaches them rather than discovering it mid-session. A stop here
+does not remove a slice from the plan; it schedules an approval.
+
+If the script is missing, this project has not run `/gate` to install it. Say so rather than
+skipping the step.
+
 ## Finish
 
-Show the ordered slice list, name the riskiest one and why, and point at
-`/build 1` (or whichever slice is first).
+Show the ordered slice list, name the riskiest one and why, name any slice that hit the
+hard-stop list and which rule fired, and point at `/build 1` (or whichever slice is first).

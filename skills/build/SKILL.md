@@ -4,7 +4,7 @@ description: Execute exactly one slice from PLAN.md, then hand the diff to an ad
   before declaring it done. Use when implementing planned work. Not for exploration or debugging.
 license: MIT
 metadata:
-  version: 0.9.0
+  version: 0.10.0
   stage: build
 ---
 
@@ -36,6 +36,14 @@ Implement **one** slice: `$ARGUMENTS`. One. Not the next two because they're rel
   assert what the code does rather than what it should do.
 - When you hit an unforeseen decision that affects more than this slice, stop and ask.
   Do not quietly pick and continue. Log the answer in `DECISIONS.md`.
+- **Before any action that might be irreversible, spend money, or send something to real
+  people, run `scripts/hard-stop.sh`.** This includes fixing a failing test or a broken
+  build: a bug in a payment or auth path is still a payment or auth change, and "just go fix
+  CI" is not an exemption. It is also never a licence to weaken an assertion, delete a
+  "flaky" test, or mock out the thing under test. That is gaming the suite, the classifier
+  stops it, and nobody downstream will diff the test file to catch it if it gets through.
+- A fix is not done when the failing test passes. Add the guard that stops the same failure
+  recurring silently. "Fixed" and "fixed and guarded" are different claims.
 - Stay inside the slice. Things you notice that are out of scope go into `PLAN.md` under
   a "noticed" list. They do not get fixed now.
 

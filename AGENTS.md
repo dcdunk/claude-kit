@@ -6,15 +6,14 @@ application. Nothing here ships to end users; it ships to other repos.
 ## What this is
 
 `claude-kit` is one plugin (`kit`) distributed from its own marketplace repo. It carries the
-project lifecycle as skills: `new-project → scope → spec → slice → build → verify → ship →
-retro`, plus two subagents and a bash guard hook. The unit of replication is the repo, not any
-individual skill.
+project lifecycle as skills: `new-project → scope → spec → slice → build → verify → gate →
+ship → retro`, plus two subagents and a bash guard hook. The unit of replication is the repo,
+not any individual skill.
 
-Eight of the ten permitted skills exist. The two unbuilt ones are `gate`, a deterministic
-hard-stop classifier called from the plan check-in, `/ship`, and autonomous bug-fixing, and
-`translate`, which turns critic reports and hard-stop notifications into plain language a
-non-developer can act on. Those two names are spoken for; an eleventh idea becomes a rule
-inside an existing skill.
+Nine of the ten permitted skills exist. The one unbuilt skill is `translate`, which turns
+critic reports and hard-stop escalations into plain language a non-developer can act on. That
+name is spoken for; the tenth slot is the last one, and an eleventh idea becomes a rule inside
+an existing skill.
 
 ## Layout
 
@@ -35,6 +34,7 @@ Run all of these before every commit. There is no test suite; these are the test
 ```bash
 for d in skills/*/; do npx -y skills-ref validate "$d"; done   # Agent Skills spec conformance
 bash -n hooks/guard-bash.sh                                     # hook syntax
+skills/gate/assets/hard-stop.sh --selftest                      # classifier still classifies
 python3 -c 'import json,glob;[json.load(open(f)) for f in glob.glob("**/*.json",recursive=True)]'
 grep -rn 'CLAUDE_PLUGIN_ROOT\|\.\./' skills/                    # must return nothing
 ```
@@ -56,7 +56,7 @@ enforce. They are not style calls and should not be relitigated in a session.
    it. Both are Claude Code-specific and mean nothing to another runtime. (`hooks.json` is
    plugin-level, not a skill, and may use `${CLAUDE_PLUGIN_ROOT}`.)
 5. **Each `SKILL.md` stays under 500 lines.** Move detail into `references/`.
-6. **Ten skills is the hard ceiling**, and eight are used. Every description sits in context permanently and
+6. **Ten skills is the hard ceiling**, and nine are used. Every description sits in context permanently and
    competes with every other one for triggering. If an eleventh feels necessary, add a rule
    to an existing skill instead.
 7. **No `curl ... | sh` anywhere** — install path, hook, or generated template. Enforcement
@@ -71,7 +71,11 @@ enforce. They are not style calls and should not be relitigated in a session.
     in any skill, template, reference, or generated artifact. Identity is resolved in exactly
     two places: a fork's own manifest and license files, and each generated project's own
     `LICENSE` and Homes table. A real name found anywhere else is a build failure.
-12. **The `critic` subagent has no write tools.** `tools: Read, Grep, Glob, Bash` and
+12. **The hard-stop classifier's base rules are not editable to make an action pass.**
+    `skills/gate/assets/hard-stop.sh` is additive only: projects add rules, nothing subtracts
+    one. Changing that block is a control change, and `--selftest` must pass after any edit.
+
+13. **The `critic` subagent has no write tools.** `tools: Read, Grep, Glob, Bash` and
     `disallowedTools: Write, Edit, NotebookEdit`. An agent that can fix what it finds has an
     incentive to find less.
 

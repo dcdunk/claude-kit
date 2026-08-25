@@ -6,7 +6,7 @@ description: Pre-deploy checklist, release, and the post-deploy monitoring windo
   a slice or set of slices is ready to go live, and for operating a release immediately after.
 license: MIT
 metadata:
-  version: 0.9.0
+  version: 0.10.0
   stage: ship
 ---
 
@@ -34,6 +34,21 @@ Do not proceed past any unchecked item. If something is unchecked, say so and st
 - [ ] The promotion gate was verified to actually block an unreviewed change (see
       `DECISIONS.md` > Pipeline). If it has never been tested, test it now, not after.
 - [ ] Anything risky is behind a flag that can be turned off without a redeploy.
+
+## The hard-stop classifier
+
+Run the release itself through it before deploying:
+
+```bash
+scripts/hard-stop.sh --action "<what this release does>" --profile <standard|regulated>
+```
+
+Exit 1 or 2, no output, or a missing script all mean STOP. A green test suite is not an
+answer to this question: "everything passed" and "someone should decide whether to do this"
+are unrelated claims, and this release is exactly the kind of action the list exists for,
+since deploys are where money gets spent, mail gets sent, and migrations run.
+
+On a stop, escalate with the four items `/gate` specifies and wait. No answer is not a yes.
 
 ## Rollback trigger, written before deploy
 

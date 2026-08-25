@@ -2,7 +2,7 @@
 
 A repeatable system for starting and running software projects with Claude Code.
 
-One plugin, eight skills, two subagents, covering kickoff through retrospective.
+One plugin, nine skills, two subagents, covering kickoff through retrospective.
 
 The value isn't the number of skills. It's that the workflow lives in a versioned repo
 instead of in your head, so what you learn on one project is already loaded on the next
@@ -46,7 +46,7 @@ settings. The same applies to any other kickoff or planning skill you already ha
      |
    /verify     run the real thing, break it on purpose
      |
-   /ship       gate, rollback trigger, deploy
+   /ship       hard-stop check, rollback trigger, deploy
      |
    /retro      turn this session's friction into edits to this repo
      |
@@ -63,6 +63,8 @@ settings. The same applies to any other kickoff or planning skill you already ha
 | `skills/new-project/references/long-poles.md` | Catalog of externally-gated tracks by project type |
 | `skills/new-project/references/config-audit.md` | Checklist for auditing the hooks, MCP servers, agents, and agent scope this kit generates |
 | `skills/scope/references/enforcement.md` | Which permission, sandbox, and subagent settings actually enforce a scope decision, and which look like they do |
+| `skills/gate/assets/hard-stop.sh` | The deterministic hard-stop classifier, written into each project and committed there |
+| `skills/gate/references/hard-stop-list.md` | The list, why each item is on it, and what is deliberately left off |
 | `skills/new-project/assets/*.tmpl` | What `/new-project` writes into each new repo, including `AGENTS.md.tmpl` |
 | `agents/critic.md` | Reviews diffs, has no write tools on purpose |
 | `agents/researcher.md` | External questions, sourced answers, states what it couldn't verify |
@@ -92,6 +94,15 @@ other agents that follow the spec.
 competes with every other one for triggering. A large collection of overlapping skills makes
 the agent worse at picking the right one, not better. Ten is the ceiling, and reaching it
 should take years, not weeks.
+
+**The hard-stop list is a script, not a paragraph.** `/gate` is a classifier a project runs,
+committed to that project's repo, carrying its own test cases. A skill telling an agent to
+think carefully about whether something is risky produces an answer correlated with how the
+question was phrased and how long the session has run. A rule produces the same answer every
+time, names which rule fired so a wrong call is diagnosable, and fails closed when it cannot
+classify an action at all. It is called from three places, `/slice`, `/ship`, and any
+autonomous fix, so there is one list rather than three that drift. Nothing in `/retro` or any
+lessons file may edit it.
 
 **Agent permissions are a decision, not a series of prompts.** `/scope` is about what the
 *agent* may touch, which is a different question from what the app's users may do, and it has

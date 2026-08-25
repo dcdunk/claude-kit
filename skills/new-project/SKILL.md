@@ -8,7 +8,7 @@ description: 'Kick off a new software project. Use WHENEVER something new is sta
   AGENTS.md, DECISIONS.md, hooks, and agents into the repo.'
 license: MIT
 metadata:
-  version: 0.9.0
+  version: 0.10.0
   stage: new-project
 ---
 
@@ -261,6 +261,17 @@ enforceable half into `.claude/settings.json`. Do not answer these questions inl
 skill exists so the same decisions get made the same way when a tool is added three weeks from
 now, and so `/slice` and `/build` have one place to read them from.
 
+**Hard stops.** `/scope` decided what the agent may touch. One question is left: which actions
+need a person even when the agent is allowed to do them. Money, user-facing communication,
+anything irreversible, auth and regulated-data paths, and the first deploy of a new
+integration. Run the `gate` skill, which installs the deterministic classifier into
+`scripts/hard-stop.sh` and records the profile, the escalation channel, and what happens when
+nobody answers.
+
+This is short by design and every item on it is answerable without reading code. A list that
+stops everything trains whoever answers it to approve without looking, which manufactures a
+record of approval that means nothing.
+
 **Audit what this kit just generated.** Read `references/config-audit.md` and work through it
 against the files written in Phase 8.
 
@@ -309,23 +320,29 @@ Use `assets/`.
    click-by-click console steps that never live in code. Write them for the tracks this
    project actually has, and skip the folder entirely for a throwaway.
 
-7. **`.mcp.json`** only if codebase indexing would help. Under a few thousand lines, Grep and
+7. **`scripts/hard-stop.sh`**, from the `gate` skill's `assets/`, committed to this repo.
+   Run `scripts/hard-stop.sh --selftest` before the first commit. A classifier that has never
+   been run against a case it should catch is an assumption, and this one is called from three
+   places, so a broken copy fails quietly in all three.
+
+8. **`.mcp.json`** only if codebase indexing would help. Under a few thousand lines, Grep and
    Glob are faster and cheaper. Say that rather than adding a server by reflex.
 
-8. **`.gitignore`** covering env files, credentials, and the chosen stack's build output.
+9. **`.gitignore`** covering env files, credentials, and the chosen stack's build output.
    Write this *before* the first commit, not after.
 
    **`LICENSE`**, if this project has one, using the name and license recorded in Phase 4.
    Never copy a license file from the kit or from another project without changing the
    copyright line to this project's owner.
 
-9. `git init` if needed. First commit: "scaffold: project decisions and agent config".
+10. `git init` if needed. First commit: "scaffold: project decisions and agent config".
 
 ## Phase 9: Hand off
 
 Print: the stack, the decisions marked effectively permanent, the long poles now in flight
 with owners, whether the promotion gate was verified, what the agent is scoped to touch and
-which of those limits are actually enforced rather than written down, the result of the config
-audit including anything accepted rather than fixed, and the single next command (`/spec`).
+which of those limits are actually enforced rather than written down, whether the hard-stop
+classifier is installed and its selftest passed, the result of the config audit including
+anything accepted rather than fixed, and the single next command (`/spec`).
 
 Then stop. Do not start building.
