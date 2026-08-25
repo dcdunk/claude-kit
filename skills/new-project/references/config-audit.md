@@ -80,6 +80,22 @@ reported as controls are controls.
 - [ ] **At least one deny rule has been tripped on purpose**, with a date and the result. An
       untested rule is a belief about a config file.
 
+## Test-first guard
+
+- [ ] **`guard-tests.sh` runs and its selftest passes.** It ships with the plugin and matches
+      test paths by pattern; a project whose layout it gets wrong needs `.claude/test-paths`,
+      or the guard will fire on safe edits and get switched off, which leaves nothing guarded.
+- [ ] **`.claude/test-paths` matches this project's real layout**, if it exists. Note that it
+      replaces the defaults rather than adding to them.
+- [ ] **`.claude/tdd-implementing` is not committed and not left behind.** It is a mode flag
+      for the length of one slice. A stale one blocks test edits in every later session and
+      teaches whoever hits it to delete the guard rather than the flag.
+- [ ] **`.claude/tdd-blocks.log` has been read, not just collected.** Entries are attempts to
+      change a test during implementation. A log nobody reads is a log that records nothing.
+- [ ] **The guard is understood as a layer, not a wall.** The mode file is writable by the
+      agent it constrains. What it buys is that tampering becomes visible and logged instead of
+      silent; `gate` covers the same ground at the action level.
+
 ## Hard stops
 
 - [ ] **`scripts/hard-stop.sh` exists, is executable, and is committed.** It is called from

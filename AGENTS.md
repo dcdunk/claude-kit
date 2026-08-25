@@ -3,6 +3,16 @@
 Context for agents working **on this repo**. This is a Claude Code plugin, not an
 application. Nothing here ships to end users; it ships to other repos.
 
+## Start here
+
+Read this file, then `README.md` for the reasoning behind the design, then the `SKILL.md` of
+whichever skill you are changing. The skills are prose instructions, not code: they are read
+by an agent at the moment a stage of work begins, so they are written in second person and say
+why a rule exists next to the rule. Match that voice.
+
+There is no application to run and no test suite in the usual sense. The checks under
+**Commands** are the test suite, and they are cheap, so run them often.
+
 ## What this is
 
 `claude-kit` is one plugin (`kit`) distributed from its own marketplace repo. It carries the
@@ -36,6 +46,8 @@ Run all of these before every commit. There is no test suite; these are the test
 for d in skills/*/; do npx -y skills-ref validate "$d"; done   # Agent Skills spec conformance
 bash -n hooks/guard-bash.sh                                     # hook syntax
 skills/gate/assets/hard-stop.sh --selftest                      # classifier still classifies
+hooks/guard-tests.sh --selftest                                 # test-path matching still correct
+bash -n hooks/guard-tests.sh
 python3 -c 'import json,glob;[json.load(open(f)) for f in glob.glob("**/*.json",recursive=True)]'
 grep -rn 'CLAUDE_PLUGIN_ROOT\|\.\./' skills/                    # must return nothing
 ```
@@ -76,7 +88,13 @@ enforce. They are not style calls and should not be relitigated in a session.
     `skills/gate/assets/hard-stop.sh` is additive only: projects add rules, nothing subtracts
     one. Changing that block is a control change, and `--selftest` must pass after any edit.
 
-13. **The `critic` subagent has no write tools.** `tools: Read, Grep, Glob, Bash` and
+13. **A hook that cannot run blocks, rather than passing.** Only exit code 2 blocks a tool
+    call; exit 1 lets it through. Any error path in a guard that exits non-2 fails open, which
+    is the single failure this kit spends most of its length arguing against. `guard-tests.sh`
+    checks its mode flag before it parses anything, so the strict-failure behavior applies only
+    while a slice is being implemented.
+
+14. **The `critic` subagent has no write tools.** `tools: Read, Grep, Glob, Bash` and
     `disallowedTools: Write, Edit, NotebookEdit`. An agent that can fix what it finds has an
     incentive to find less.
 

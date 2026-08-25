@@ -4,7 +4,7 @@ description: Execute exactly one slice from PLAN.md, then hand the diff to an ad
   before declaring it done. Use when implementing planned work. Not for exploration or debugging.
 license: MIT
 metadata:
-  version: 0.11.0
+  version: 0.12.0
   stage: build
 ---
 
@@ -27,6 +27,34 @@ Implement **one** slice: `$ARGUMENTS`. One. Not the next two because they're rel
    because the agent working on it next has to guess less.
 4. State the plan for this slice in three or four lines and start. Do not write a design
    document for a single slice.
+
+## Test first, then lock the tests
+
+1. Write the test for this slice, or confirm the one that exists says what the slice's "done
+   when" line says. Run it. **Watch it fail.** A test that has never failed has not been shown
+   to test anything.
+2. Turn on implementation mode:
+
+   ```bash
+   mkdir -p .claude && echo "slice <N> - started $(date -u +%FT%TZ)" > .claude/tdd-implementing
+   ```
+
+   While that file exists, the kit's `guard-tests.sh` hook denies edits to test files, from
+   the file tools and from the shell alike, and logs every attempt to
+   `.claude/tdd-blocks.log`. The point is not that you would cheat on purpose. It is that
+   "I'll just relax this assertion" is a thought that arrives at hour two looking reasonable,
+   and the whole value of a failing test is that you cannot move it.
+3. Implement until the test passes by changing the code the test is about.
+4. Turn implementation mode off when the slice is done:
+
+   ```bash
+   rm -f .claude/tdd-implementing
+   ```
+
+**If the test itself is genuinely wrong**, that happens, and it is not a thing to fix quietly.
+Say what is wrong with it, end implementation mode, fix the test as its own visible step with
+its own reason, and start again from a failing test. Wrong test fixed in the open is fine.
+Wrong test fixed on the way past is indistinguishable from gaming the suite.
 
 ## While building
 
@@ -63,6 +91,17 @@ This is not optional and it is not a formality.
    "Noted" is not one of the three. Neither is silence.
 4. If the critic found something real, fix it and run the critic again on the new diff.
    Two rounds maximum, then ship what you have and log the rest.
+
+## Before the critic: read the block log
+
+```bash
+cat .claude/tdd-blocks.log 2>/dev/null | tail -20
+```
+
+Every line is an attempt to change a test while implementing. A slice that ends with a green
+suite and entries in that log is not a clean slice, and the entries go in the report. Say what
+each attempt was and why it was made, and confirm the test that now passes is the same test
+that was failing at step 1.
 
 ## Reporting back
 

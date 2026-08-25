@@ -73,6 +73,7 @@ settings. The same applies to any other kickoff or planning skill you already ha
 | `agents/critic.md` | Reviews diffs, has no write tools on purpose |
 | `agents/researcher.md` | External questions, sourced answers, states what it couldn't verify |
 | `hooks/guard-bash.sh` | Blocks a short list of genuinely destructive commands |
+| `hooks/guard-tests.sh` | Makes test files read-only while a slice is being implemented, and logs every attempt |
 | `AGENTS.md` | Context for agents working on this repo, including the constraints that are not preferences |
 
 ## Spec conformance
@@ -98,6 +99,14 @@ other agents that follow the spec.
 competes with every other one for triggering. A large collection of overlapping skills makes
 the agent worse at picking the right one, not better. Ten is the ceiling, and reaching it
 should take years, not weeks.
+
+**The agent cannot edit the test it is trying to pass.** `/build` writes a mode flag before
+implementation starts, and while it exists a hook denies edits to test files from the file
+tools and from the shell alike, logging every attempt. Vaguer assertions, a quietly deleted
+"flaky" test, a mock standing in for the thing under test: these are what a suite looks like
+when it has been made green rather than made to pass, and nobody downstream diffs a test file
+to catch it. The flag is writable by the agent it constrains, which is the honest limit of it.
+What it buys is that going around it is visible and logged instead of silent.
 
 **Legibility is a control, not a courtesy.** Every other control in the kit is worth nothing
 if the one message that reaches a person arrives as a stack trace, because an approval given

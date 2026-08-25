@@ -4,7 +4,7 @@ description: Prove a slice actually works by running the real thing, not just th
   /build and before marking any slice shipped, and before any deploy.
 license: MIT
 metadata:
-  version: 0.11.0
+  version: 0.12.0
   stage: verify
 ---
 
