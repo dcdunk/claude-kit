@@ -5,7 +5,7 @@ description: End-of-session review that turns friction into permanent improvemen
   something you've explained before.
 license: MIT
 metadata:
-  version: 0.8.0
+  version: 0.9.0
   stage: retro
 ---
 

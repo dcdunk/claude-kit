@@ -99,6 +99,50 @@ spot-checks them. Changing one is a decision, logged below, not a quiet exceptio
 - Failed and fixed: <...>
 - Accepted with reason: <...>
 
+## Agent scope
+
+What the *agent* may touch, as distinct from what this project's users may touch. Written by
+`/scope`. `/slice` reads it to state the permissions a slice needs, `/build` conforms to it,
+and the config audit checks the config against it. Re-run `/scope` when any row changes.
+
+Reviewed on: <date>
+
+**Tools**
+| Tool or MCP server | What it can reach | Whose account | Keep? |
+|---|---|---|---|
+| <...> | <...> | <...> | yes / removed |
+
+**Commands**
+- Allowed without a prompt: <the project's real test, lint, typecheck, format, build commands>
+- Denied: <recursive deletes of root/home/cwd, force-push without lease, reset --hard, DROP/TRUNCATE, credential file reads, unscoped production CLI calls>
+
+**Network egress**
+- Allowed domains: <package registry, source host, deploy target, named APIs>
+- Everything else: denied
+
+**Credentials**
+| Credential | Used by | Reaches | Read or write | If write, the operation that fails without it |
+|---|---|---|---|---|
+| <...> | <...> | <...> | read | <...> |
+
+**Sandbox boundary**
+- Code executes in: <OS-level sandbox / container / host machine, unsandboxed>
+- Writable paths: <...>
+- Excluded from the sandbox, and why: <...>
+- If unsandboxed: accepted risk, because <...>
+
+**Subagents**
+- Concurrent fan-out cap: <5-7; runtime default of 20 is a ceiling, not a plan>
+- Each subagent's tools: <named per agent; omitting the list inherits everything>
+- Reviewing agents have no write tools: yes / no
+
+**Enforced vs written down**
+| Decision | Enforced by | Or: written down only, accepted because |
+|---|---|---|
+| <...> | `.claude/settings.json` deny rule / sandbox / agent frontmatter | <...> |
+
+- Deny rule tested by trying to trip it: <which rule>, on <date>, result: <blocked / not blocked>
+
 ## Rollback
 
 - Signal that means roll back: <...>

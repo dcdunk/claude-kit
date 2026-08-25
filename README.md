@@ -2,7 +2,7 @@
 
 A repeatable system for starting and running software projects with Claude Code.
 
-One plugin, seven skills, two subagents, covering kickoff through retrospective.
+One plugin, eight skills, two subagents, covering kickoff through retrospective.
 
 The value isn't the number of skills. It's that the workflow lives in a versioned repo
 instead of in your head, so what you learn on one project is already loaded on the next
@@ -35,6 +35,9 @@ settings. The same applies to any other kickoff or planning skill you already ha
 /new-project   shape, stack, source of truth, homes, long poles,
                pipeline, guardrails, scaffold
      |
+   /scope      what the agent may touch: tools, commands, egress,
+               credentials, sandbox, subagent cap
+     |
    /spec       make it falsifiable, force non-goals
      |
    /slice      cut into vertical slices, riskiest first
@@ -56,9 +59,10 @@ settings. The same applies to any other kickoff or planning skill you already ha
 
 | Path | What |
 |---|---|
-| `skills/` | The seven stages above, one directory each |
+| `skills/` | The stages above, one directory each |
 | `skills/new-project/references/long-poles.md` | Catalog of externally-gated tracks by project type |
-| `skills/new-project/references/config-audit.md` | Checklist for auditing the hooks, MCP servers, and agents this kit generates |
+| `skills/new-project/references/config-audit.md` | Checklist for auditing the hooks, MCP servers, agents, and agent scope this kit generates |
+| `skills/scope/references/enforcement.md` | Which permission, sandbox, and subagent settings actually enforce a scope decision, and which look like they do |
 | `skills/new-project/assets/*.tmpl` | What `/new-project` writes into each new repo, including `AGENTS.md.tmpl` |
 | `agents/critic.md` | Reviews diffs, has no write tools on purpose |
 | `agents/researcher.md` | External questions, sourced answers, states what it couldn't verify |
@@ -86,7 +90,16 @@ other agents that follow the spec.
 
 **Few skills, sharply scoped.** Every skill's description sits in context permanently and
 competes with every other one for triggering. A large collection of overlapping skills makes
-the agent worse at picking the right one, not better. Seven stages is a deliberate ceiling.
+the agent worse at picking the right one, not better. Ten is the ceiling, and reaching it
+should take years, not weeks.
+
+**Agent permissions are a decision, not a series of prompts.** `/scope` is about what the
+*agent* may touch, which is a different question from what the app's users may do, and it has
+a bigger blast radius: a mistake there runs with your credentials on your machine. It writes
+the decision to `DECISIONS.md` and the enforceable half to `.claude/settings.json`, then makes
+you trip one deny rule on purpose, because an untested rule is a belief about a config file.
+Its governing rule is that if something isn't enforced outside the model, it isn't enforced,
+and a line in `AGENTS.md` is never reported as a control.
 
 **`AGENTS.md` is canonical, `CLAUDE.md` is a pointer.** `/new-project` writes `AGENTS.md` as
 the real agent context file, because it is tool-agnostic and read by Claude Code, Codex CLI,

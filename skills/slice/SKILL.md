@@ -4,7 +4,7 @@ description: Cut a spec into vertical slices that each ship and each can be veri
   write them to PLAN.md. Use after /spec, or when the current plan has gone stale.
 license: MIT
 metadata:
-  version: 0.8.0
+  version: 0.9.0
   stage: slice
 ---
 
@@ -58,8 +58,17 @@ Status: not started | in progress | shipped
 Spec behaviors: #3, #4
 Done when: <observable outcome, verifiable by /verify>
 Touches: <files or areas, best guess>
+Permissions: <standing scope only | the specific tool, credential, or domain this
+              slice needs beyond it, and why>
 Risk: <what might go sideways, or "none obvious">
 ```
+
+**On the permissions line.** Read the Agent scope section of `DECISIONS.md` before writing it.
+Most slices need nothing beyond the standing scope, and "standing scope only" is the answer
+you should be writing most of the time. When a slice genuinely needs more, say so here rather
+than letting `/build` discover it as a permission prompt mid-session and approve it in the
+moment, which is how a scope decision gets made by accident. A slice that needs a new
+credential or a new domain is a signal to re-run `/scope`, not a reason to widen quietly.
 
 Keep the whole plan on one page. If it doesn't fit, the v1 scope is too big and you should
 say that out loud rather than quietly writing a twenty-slice plan.

@@ -8,7 +8,7 @@ description: 'Kick off a new software project. Use WHENEVER something new is sta
   AGENTS.md, DECISIONS.md, hooks, and agents into the repo.'
 license: MIT
 metadata:
-  version: 0.8.0
+  version: 0.9.0
   stage: new-project
 ---
 
@@ -251,6 +251,16 @@ one and the most tedious to retrofit, because it is scattered across every call 
 is reported in something you depend on, even if that position is "I check when I remember."
 An honest weak answer beats a fictional strong one.
 
+**Agent scope.** Everything above is about what this project's *users* may do. One question
+remains, and it is a different one: what may the *agent building it* touch? Tools, commands,
+network egress, credentials, the sandbox boundary for code execution, and how many subagents
+may run at once.
+
+Run the `scope` skill now. It writes an Agent scope section into `DECISIONS.md` and the
+enforceable half into `.claude/settings.json`. Do not answer these questions inline here; the
+skill exists so the same decisions get made the same way when a tool is added three weeks from
+now, and so `/slice` and `/build` have one place to read them from.
+
 **Audit what this kit just generated.** Read `references/config-audit.md` and work through it
 against the files written in Phase 8.
 
@@ -286,6 +296,10 @@ Use `assets/`.
    command once before writing it in.** A hook that calls a nonexistent command fails on every
    edit and gets disabled within a week, which leaves you with no hooks at all.
 
+   This skill owns the `hooks` key of that file and nothing else. The `permissions`, `sandbox`,
+   and `env` keys belong to `/scope`, which wrote them in Phase 7. One writer per key, or the
+   two skills quietly overwrite each other, which is the drift Phase 3 exists to prevent.
+
 5. **The `critic` subagent** ships with this plugin and is available as soon as the plugin is
    enabled, so nothing needs copying. Copy it into `.claude/agents/critic.md` only if this
    project needs a tuned version of it.
@@ -310,7 +324,8 @@ Use `assets/`.
 ## Phase 9: Hand off
 
 Print: the stack, the decisions marked effectively permanent, the long poles now in flight
-with owners, whether the promotion gate was verified, the result of the config audit including
-anything accepted rather than fixed, and the single next command (`/spec`).
+with owners, whether the promotion gate was verified, what the agent is scoped to touch and
+which of those limits are actually enforced rather than written down, the result of the config
+audit including anything accepted rather than fixed, and the single next command (`/spec`).
 
 Then stop. Do not start building.

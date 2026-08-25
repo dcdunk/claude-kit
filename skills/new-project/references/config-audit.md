@@ -47,6 +47,39 @@ For every entry in `.mcp.json`:
 - [ ] **No agent has broader permissions than its job needs.** Especially anything with
       `permissionMode` set to skip prompts.
 
+## Agent scope
+
+`/scope` writes the `permissions`, `sandbox`, and `env` keys of `.claude/settings.json`. This
+block checks that what it wrote still matches what `DECISIONS.md` says, and that the parts
+reported as controls are controls.
+
+- [ ] **The Agent scope section of `DECISIONS.md` exists and has a review date.** No section
+      means the decisions were never made, only the prompts answered one at a time.
+- [ ] **Every tool and MCP server actually loaded appears in the Tools table.** A server added
+      after the last `/scope` run is an expansion nobody decided on.
+- [ ] **The deny-list in `settings.json` covers the always-denied set**: recursive deletes of a
+      root, home, or cwd path, force-push without `--force-with-lease`, `git reset --hard`,
+      `DROP`/`TRUNCATE`, credential file reads.
+- [ ] **Every allowed command exists and runs.** Same failure as a broken hook: rules for
+      commands that don't exist train you to click through prompts.
+- [ ] **No rule tries to constrain a command's arguments.** A rule meant to restrict `curl` to
+      one domain is defeated by flag order, a redirect, or a shell variable. Deny the network
+      commands and carry the policy in domain rules instead.
+- [ ] **Environment runners are named with their inner command.** `Bash(devbox run *)` or
+      `Bash(npx *)` permits whatever follows, including a delete.
+- [ ] **Path rules are on `Read` and `Edit` only.** A path rule on `Write`, `NotebookEdit`,
+      `Glob`, or `MultiEdit` is accepted and never consulted.
+- [ ] **Egress is closed by something other than a denied `WebFetch`.** If Bash is allowed,
+      `curl` and `wget` still reach the internet regardless of fetch rules.
+- [ ] **The sandbox is enabled, or its absence is a written accepted risk** with a reason, not
+      a default arrived at by not choosing.
+- [ ] **Each subagent names its own tools.** A definition that omits `tools:` inherits
+      everything, so the omission is the case to look for, not a missing entry.
+- [ ] **The fan-out cap is set** and the folder is trusted, since `env` values apply only after
+      trust. An untrusted folder means the cap is written down and not in force.
+- [ ] **At least one deny rule has been tripped on purpose**, with a date and the result. An
+      untested rule is a belief about a config file.
+
 ## Secrets and ignores
 
 - [ ] **`.gitignore` covers env files** before the first commit: `.env`, `.env.*`,
