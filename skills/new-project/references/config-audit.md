@@ -11,6 +11,10 @@ what it wrote. An agent setup is a supply chain, and it is the one nobody audits
 
 For every hook in `.claude/settings.json` and any plugin `hooks.json`:
 
+- [ ] **The hooks file loads, not just parses.** Valid JSON with the wrong shape fails at
+      load time and takes every hook with it, silently as far as the session is concerned. In
+      a plugin's `hooks/hooks.json`, event names nest under a top-level `hooks` key. Start a
+      session and confirm no load error, rather than inferring it from the file looking right.
 - [ ] **The command exists and runs.** Execute it once by hand. A hook calling a nonexistent
       binary fails on every matching tool call, gets disabled out of frustration, and takes
       every other hook with it.

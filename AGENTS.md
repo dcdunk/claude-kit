@@ -40,17 +40,20 @@ fill.
 
 ## Commands
 
-Run all of these before every commit. There is no test suite; these are the test suite.
+One command, before every commit. There is no test suite; this is the test suite.
 
 ```bash
-for d in skills/*/; do npx -y skills-ref validate "$d"; done   # Agent Skills spec conformance
-bash -n hooks/guard-bash.sh                                     # hook syntax
-skills/gate/assets/hard-stop.sh --selftest                      # classifier still classifies
-hooks/guard-tests.sh --selftest                                 # test-path matching still correct
-bash -n hooks/guard-tests.sh
-python3 -c 'import json,glob;[json.load(open(f)) for f in glob.glob("**/*.json",recursive=True)]'
-grep -rn 'CLAUDE_PLUGIN_ROOT\|\.\./' skills/                    # must return nothing
+./scripts/check-plugin.sh
 ```
+
+It runs spec validation on all ten skills, skill structure and the ten-skill ceiling, relative
+reference resolution, JSON parsing, the hook manifest **shape**, shell syntax and exec bits,
+both guard selftests, version agreement, identity containment, and that `CLAUDE.md` still holds
+nothing.
+
+This script exists because those checks used to be a list here that a person ran by hand, and
+a `hooks.json` with valid JSON and the wrong shape shipped anyway: every check passed, and none
+of them was "does this actually load". Add a check to the script rather than to a list.
 
 ## Constraints that are not preferences
 
@@ -88,13 +91,19 @@ enforce. They are not style calls and should not be relitigated in a session.
     `skills/gate/assets/hard-stop.sh` is additive only: projects add rules, nothing subtracts
     one. Changing that block is a control change, and `--selftest` must pass after any edit.
 
-13. **A hook that cannot run blocks, rather than passing.** Only exit code 2 blocks a tool
+13. **`hooks/hooks.json` nests event names under a top-level `hooks` key.** Event names at
+    the top level are valid JSON and fail to load, with `expected record, received undefined
+    at path ["hooks"]`. `check-plugin.sh` asserts the shape, because parsing and loading are
+    different claims. Quote the plugin root, `"${CLAUDE_PLUGIN_ROOT}"/hooks/...`, so an install
+    path containing a space still resolves.
+
+14. **A hook that cannot run blocks, rather than passing.** Only exit code 2 blocks a tool
     call; exit 1 lets it through. Any error path in a guard that exits non-2 fails open, which
     is the single failure this kit spends most of its length arguing against. `guard-tests.sh`
     checks its mode flag before it parses anything, so the strict-failure behavior applies only
     while a slice is being implemented.
 
-14. **The `critic` subagent has no write tools.** `tools: Read, Grep, Glob, Bash` and
+15. **The `critic` subagent has no write tools.** `tools: Read, Grep, Glob, Bash` and
     `disallowedTools: Write, Edit, NotebookEdit`. An agent that can fix what it finds has an
     incentive to find less.
 

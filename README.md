@@ -74,6 +74,7 @@ settings. The same applies to any other kickoff or planning skill you already ha
 | `agents/researcher.md` | External questions, sourced answers, states what it couldn't verify |
 | `hooks/guard-bash.sh` | Blocks a short list of genuinely destructive commands |
 | `hooks/guard-tests.sh` | Makes test files read-only while a slice is being implemented, and logs every attempt |
+| `scripts/check-plugin.sh` | Everything that has to be true before this plugin is committed, as one command |
 | `AGENTS.md` | Context for agents working on this repo, including the constraints that are not preferences |
 
 ## Spec conformance
@@ -81,9 +82,12 @@ settings. The same applies to any other kickoff or planning skill you already ha
 Every skill validates against the [Agent Skills specification](https://agentskills.io/specification):
 
 ```bash
-npm i -g skills-ref
-for d in skills/*/; do skills-ref validate "$d"; done
+./scripts/check-plugin.sh
 ```
+
+That runs spec validation along with everything else the plugin has to satisfy: the hook
+manifest's shape, both guard selftests, version agreement across the manifests and all ten
+skills, and that no skill references a file outside its own directory.
 
 That means frontmatter carries only `name`, `description`, `license`, and `metadata`, skill
 resources live in each skill's own `references/` and `assets/` directories, and no skill

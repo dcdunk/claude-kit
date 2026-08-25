@@ -6,7 +6,7 @@ description: Pre-deploy checklist, release, and the post-deploy monitoring windo
   a slice or set of slices is ready to go live, and for operating a release immediately after.
 license: MIT
 metadata:
-  version: 0.12.0
+  version: 0.12.1
   stage: ship
 ---
 

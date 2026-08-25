@@ -1,7 +1,7 @@
 {
   "name": "kit",
   "description": "A repeatable project system: kickoff, spec, slice, build with an adversarial critic, verify by running the thing, ship, retro.",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "author": {
     "name": "Anonymous"
   },
