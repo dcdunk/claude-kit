@@ -1,0 +1,111 @@
+# Decisions
+
+Append-only. Superseded entries get struck through with a pointer to what replaced them,
+rather than deleted, so the reasoning trail survives.
+
+## Stack
+
+**Chosen:** <...>
+
+**Alternatives considered:**
+| Option | Why it lost |
+|---|---|
+| <...> | <...> |
+| <...> | <...> |
+
+**Reversibility:**
+| Component | Cost to switch later |
+|---|---|
+| <...> | cheap / moderate / effectively permanent |
+
+**This is the wrong call if:** <...>
+
+## Homes
+
+| Thing | Decision | Owner | Status |
+|---|---|---|---|
+| Owner (name on LICENSE, repo host handle) | | | |
+| License for this project | | | |
+| Repo + plan tier | | | decided / TODO |
+| Cloud / hosting account | | | |
+| Billing owner + region | | | |
+| Domain / DNS | | | |
+| Compliance agreements | | | |
+
+## Source of truth
+
+| Asset | Source of truth | Sync ritual | Enforced by |
+|---|---|---|---|
+| Screens / visual design | | | |
+| Data schema | | | |
+| API contract | | | |
+| Product copy | | | |
+| Env config and secrets | | | |
+| The plan | `PLAN.md` | updated at end of each slice | `/retro` |
+
+## Pipeline
+
+- Repo: <...>
+- Environments: <dev / staging / prod, or fewer with a reason>
+- Path to production: <...>
+- Promotion gate: <branch protection / environment approval / manual release>
+- **Gate verified to actually block:** yes / no, on <date>, by <how you tested it>
+- Per-environment config and secrets: <where they live, how they differ>
+- CI: <provider, which jobs, cost notes if any runners bill at a premium>
+
+## Long poles
+
+| Track | Gated by (who waits on whom) | Owner | Kick-off by | Blocks |
+|---|---|---|---|---|
+| <...> | <...> | <...> | this week | <...> |
+
+Sourced from `references/long-poles.md`. Every row needs an owner and a date, or it is a note, not a plan.
+
+## Guardrails
+
+Decided at kickoff. `/build` conforms to these, the critic checks against them, and `/verify`
+spot-checks them. Changing one is a decision, logged below, not a quiet exception.
+
+**Threat model**
+| Question | Answer |
+|---|---|
+| What is worth taking | <credentials / personal data / money / compute / reputation / nothing> |
+| Ways in | <every input from outside> |
+| Who would bother | <opportunistic scanners is a valid answer> |
+| Worst realistic outcome | <...> |
+| Single control that most reduces it | <...> |
+
+**Authorization**
+- Who can do what: <...>
+- Enforced where: <server-side check, on every request, default deny>
+- The check that runs: <name it, so code has something to conform to>
+
+**Secrets**
+- Where they live per environment: <...>
+- Who can read them: <...>
+- Rotation: <...>
+- On suspected exposure: <...>
+- `.gitignore` covers env files: yes / no, verified <date>
+
+**Never appears in logs, errors, crash reports, analytics, or notifications**
+- <...>
+
+**Dependencies**
+- Lockfile committed: yes / no
+- On a reported vulnerability: <honest answer, even if it is "I check when I remember">
+
+**Config audit** (see the skill's `references/config-audit.md`)
+- Last run: <date>
+- Failed and fixed: <...>
+- Accepted with reason: <...>
+
+## Rollback
+
+- Signal that means roll back: <...>
+- Watched by, for how long: <...>
+- Rollback command: <...>
+
+## Log
+
+### <date> — <decision>
+<What was decided, why, and what was given up.>

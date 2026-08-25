@@ -1,0 +1,178 @@
+# claude-kit
+
+A repeatable system for starting and running software projects with Claude Code.
+
+One plugin, seven skills, two subagents, covering kickoff through retrospective.
+
+The value isn't the number of skills. It's that the workflow lives in a versioned repo
+instead of in your head, so what you learn on one project is already loaded on the next
+one, and anyone you hand it to starts from the same place you did.
+
+## Install
+
+```bash
+/plugin marketplace add dcdunk/claude-kit
+/plugin install kit@claude-kit
+```
+
+Plugins install per project, so run those two lines in each new repo. After that:
+
+```bash
+/new-project "a tool that does X for Y"
+```
+
+### Watch for trigger collisions
+
+If your account has a `project-kickoff` skill available (it ships as a synced skill for some
+Claude accounts), it claims the same triggers as `/new-project`: "starting a new project",
+"greenfield", "I want to build an app". Two skills competing for one intent means you don't
+control which one fires. `/new-project` covers what it covers, so disable it in your skill
+settings. The same applies to any other kickoff or planning skill you already have enabled.
+
+## The loop
+
+```
+/new-project   shape, stack, source of truth, homes, long poles,
+               pipeline, guardrails, scaffold
+     |
+   /spec       make it falsifiable, force non-goals
+     |
+   /slice      cut into vertical slices, riskiest first
+     |
+   /build N    one slice, then an adversarial critic on the diff
+     |
+   /verify     run the real thing, break it on purpose
+     |
+   /ship       gate, rollback trigger, deploy
+     |
+   /retro      turn this session's friction into edits to this repo
+     |
+     +---------> back to /build for the next slice
+```
+
+`/retro` is the one that compounds. Without it this is a checklist. With it, it's a system.
+
+## What's in here
+
+| Path | What |
+|---|---|
+| `skills/` | The seven stages above, one directory each |
+| `skills/new-project/references/long-poles.md` | Catalog of externally-gated tracks by project type |
+| `skills/new-project/references/config-audit.md` | Checklist for auditing the hooks, MCP servers, and agents this kit generates |
+| `skills/new-project/assets/*.tmpl` | What `/new-project` writes into each new repo, including `AGENTS.md.tmpl` |
+| `agents/critic.md` | Reviews diffs, has no write tools on purpose |
+| `agents/researcher.md` | External questions, sourced answers, states what it couldn't verify |
+| `hooks/guard-bash.sh` | Blocks a short list of genuinely destructive commands |
+| `AGENTS.md` | Context for agents working on this repo, including the constraints that are not preferences |
+
+## Spec conformance
+
+Every skill validates against the [Agent Skills specification](https://agentskills.io/specification):
+
+```bash
+npm i -g skills-ref
+for d in skills/*/; do skills-ref validate "$d"; done
+```
+
+That means frontmatter carries only `name`, `description`, `license`, and `metadata`, skill
+resources live in each skill's own `references/` and `assets/` directories, and no skill
+references a file outside its own directory. Claude Code-only frontmatter fields
+(`argument-hint`, `effort`) are deliberately absent: they fail validation, and what they
+bought is recovered in the skill body instead, as a `Usage:` line and an explicit
+work-carefully note. Adding them back works fine in Claude Code but breaks portability to
+other agents that follow the spec.
+
+## Design notes
+
+**Few skills, sharply scoped.** Every skill's description sits in context permanently and
+competes with every other one for triggering. A large collection of overlapping skills makes
+the agent worse at picking the right one, not better. Seven stages is a deliberate ceiling.
+
+**`AGENTS.md` is canonical, `CLAUDE.md` is a pointer.** `/new-project` writes `AGENTS.md` as
+the real agent context file, because it is tool-agnostic and read by Claude Code, Codex CLI,
+Cursor, Aider, Copilot, and Gemini CLI alike. Claude Code reads `CLAUDE.md` rather than
+`AGENTS.md`, so a one-line `CLAUDE.md` containing `@AGENTS.md` is written alongside it. Two
+files, one source of truth, which is the rule the kit imposes on every project it scaffolds.
+
+**`/ship` owns the window after the deploy.** A release is not shipped, it is shipped and
+being watched: a named monitoring window, rate/errors/duration or utilization/saturation/errors
+compared against the pre-deploy baseline, bounded automated rollback that escalates instead of
+looping, and a decision trail written down while it is still recoverable.
+
+**Foundations before features.** Homes, long poles, and the pipeline are almost never on the
+coding critical path and always on the shipping critical path. That asymmetry is why
+`/new-project` refuses to write feature code.
+
+**Guardrails are decided at kickoff, then enforced downstream.** Threat model, authorization,
+secrets, and logging rules get written into `DECISIONS.md` before the first commit. `/build`
+conforms to them, the critic checks the diff against what the project actually wrote down
+rather than against generic advice, and `/verify` spot-checks them per slice.
+
+**The kit audits its own output.** `/new-project` writes hooks that execute commands
+automatically and MCP config that grants an agent access to real systems. Nothing else in the
+toolchain checks what it wrote, so the last thing kickoff does is audit it: hook commands that
+exist and are committed, no fetch-piped-to-shell, pinned MCP packages, no inline credentials,
+read-only agents that are actually read-only, `.gitignore` covering env files before the first
+commit.
+
+**The critic can't write.** An agent that can fix what it finds has an incentive to find
+less. Removing write access removes the incentive.
+
+**Verify is separate from test.** Tests passing is evidence, not proof. `/verify` makes you
+run the actual thing and then try to break it. `/ship` makes you prove the promotion gate
+actually blocks, because a gate that only looks like a gate is worse than none.
+
+**Source of truth is a phase, not a footnote.** Two systems that both think they're
+authoritative is the most common way agent-built projects rot. `/new-project` forces it into
+a written table, and `/verify` checks the rituals actually happened.
+
+**Stack choice is recorded, not defaulted.** Picking a fresh stack per project is fine.
+Picking one without writing down the alternatives, the reversibility, and what would make it
+wrong is how a project loses the plot after a context reset.
+
+## Making it yours
+
+The kit is unopinionated about stack, platform, and team shape, and deliberately opinionated
+about process. Anything project-specific gets decided during `/new-project` and written into
+that project's `DECISIONS.md` rather than baked in here.
+
+After forking:
+
+1. **Fill in the placeholders.** This kit ships with no identity in it on purpose, so it can
+   be forked and passed on without carrying its author. `<your name>` appears in
+   `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, and `LICENSE`;
+   `<your-github-username>` appears in the install command above. `/new-project` Phase 0
+   checks for these and offers to fill them the first time you run it, so you can skip this
+   step and let it prompt you. `Anonymous` is a valid answer, and is what this fork uses.
+
+   Identity belongs in exactly two places: this kit's three manifest and license files, once,
+   for your own fork; and each generated project's `LICENSE` and Homes table, captured per
+   project in Phase 4. It never belongs in a skill, a template, or a reference file. That is
+   what keeps a fork shareable.
+2. **Put personal defaults in `~/.claude/CLAUDE.md`, not in this repo.** If you always reach
+   for the same stack, host, or test runner, that belongs in user-level config where it
+   applies everywhere. Baking it into the kit makes the kit unshareable and makes the
+   decision invisible to whoever you hand it to.
+3. **Adjust the ceremony.** The phases in `/new-project` assume a project that will actually
+   ship to someone. If your work is mostly throwaway experiments, or mostly one long-lived
+   codebase rather than many new ones, cut the phases that don't earn their keep. The
+   ordering principle (homes and long poles and pipeline before features) survives the cut.
+
+`references/long-poles.md` is a menu, not a checklist. Its mobile and compliance sections lean
+US-centric because that's where the documented gotchas are. If you ship elsewhere, keep the
+shape (who waits on whom) and swap the specifics. Pull requests welcome for regions and
+platforms it misses.
+
+## Extending
+
+Don't add skills by reflex. Run `/retro`, and let additions come from friction you actually
+hit. When something needs adding, adding a rule to an existing skill beats creating a new one.
+
+Prior art worth reading before writing your own version of a stage:
+[addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) covers the same
+spec-to-ship arc in more depth and across more skills.
+
+Before adding any third-party tool, check what Claude Code already ships. `/batch` runs
+changes across parallel worktrees, `/loop` handles repeatable loops, `/tasks` tracks
+background work, and `/rewind` restores earlier checkpoints. A surprising number of
+add-ons duplicate one of those.

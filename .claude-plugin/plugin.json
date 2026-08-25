@@ -1,0 +1,14 @@
+{
+  "name": "kit",
+  "description": "A repeatable project system: kickoff, spec, slice, build with an adversarial critic, verify by running the thing, ship, retro.",
+  "version": "0.8.0",
+  "author": {
+    "name": "Anonymous"
+  },
+  "keywords": [
+    "workflow",
+    "scaffolding",
+    "project-kickoff"
+  ],
+  "license": "MIT"
+}

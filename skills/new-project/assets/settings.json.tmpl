@@ -1,0 +1,21 @@
+{
+  "_comment": "Written by /new-project. Replace every <PLACEHOLDER> with this project's real command, and verify each one runs before saving. A hook that calls a nonexistent command fails on every edit and will get disabled.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "<FORMAT_COMMAND>", "timeout": 60 },
+          { "type": "command", "command": "<TYPECHECK_COMMAND>", "timeout": 120 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "git status --short", "timeout": 15 }
+        ]
+      }
+    ]
+  }
+}

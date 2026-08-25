@@ -1,0 +1,89 @@
+# AGENTS.md
+
+Context for agents working **on this repo**. This is a Claude Code plugin, not an
+application. Nothing here ships to end users; it ships to other repos.
+
+## What this is
+
+`claude-kit` is one plugin (`kit`) distributed from its own marketplace repo. It carries the
+project lifecycle as skills: `new-project → spec → slice → build → verify → ship → retro`,
+plus two subagents and a bash guard hook. The unit of replication is the repo, not any
+individual skill.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `.claude-plugin/plugin.json` | Plugin manifest. Version lives here |
+| `.claude-plugin/marketplace.json` | Marketplace manifest. Version must match plugin.json |
+| `skills/<name>/SKILL.md` | One skill per directory. `name` must equal the directory name |
+| `skills/<name>/references/` | Loaded on demand, keeps SKILL.md short |
+| `skills/<name>/assets/` | `*.tmpl` files `/new-project` writes into a generated repo |
+| `agents/` | Subagent definitions (`critic`, `researcher`) |
+| `hooks/` | `hooks.json` plus the scripts it calls |
+
+## Commands
+
+Run all of these before every commit. There is no test suite; these are the test suite.
+
+```bash
+for d in skills/*/; do npx -y skills-ref validate "$d"; done   # Agent Skills spec conformance
+bash -n hooks/guard-bash.sh                                     # hook syntax
+python3 -c 'import json,glob;[json.load(open(f)) for f in glob.glob("**/*.json",recursive=True)]'
+grep -rn 'CLAUDE_PLUGIN_ROOT\|\.\./' skills/                    # must return nothing
+```
+
+## Constraints that are not preferences
+
+Violating any of these breaks spec conformance or the security posture the kit exists to
+enforce. They are not style calls and should not be relitigated in a session.
+
+1. **Every skill passes `skills-ref validate`.** Before every commit, not before every release.
+2. **Frontmatter carries only `name`, `description`, `license`, `metadata`, `allowed-tools`.**
+   `argument-hint` and `effort` are Claude Code extensions that fail spec validation. What
+   they bought is recovered in the body as a `**Usage:**` line and a work-carefully note.
+   Do not add them back.
+3. **`name` matches the parent directory name.** 1-64 chars, lowercase alphanumerics and
+   hyphens, no leading, trailing, or consecutive hyphens.
+4. **Skill resources live inside the skill directory**, in `references/` and `assets/`,
+   referenced by relative path. No `${CLAUDE_PLUGIN_ROOT}` inside a skill, no `../` escaping
+   it. Both are Claude Code-specific and mean nothing to another runtime. (`hooks.json` is
+   plugin-level, not a skill, and may use `${CLAUDE_PLUGIN_ROOT}`.)
+5. **Each `SKILL.md` stays under 500 lines.** Move detail into `references/`.
+6. **Ten skills is the hard ceiling.** Every description sits in context permanently and
+   competes with every other one for triggering. If an eleventh feels necessary, add a rule
+   to an existing skill instead.
+7. **No `curl ... | sh` anywhere** — install path, hook, or generated template. Enforcement
+   that lives on the other end of a URL is not enforcement.
+8. **Anything the plugin generates gets audited by the plugin.** Adding generated config
+   means extending `skills/new-project/references/config-audit.md` in the same change.
+9. **`AGENTS.md` is canonical; `CLAUDE.md` is one line pointing at it and holds no content.**
+   True for generated projects and for this repo. Two files, one source of truth.
+10. **No `operate` skill.** Post-deploy monitoring lives in `/ship`, because a release is not
+    shipped until its window has been watched. Splitting it invites the window to be skipped.
+11. **The distributed plugin ships identity-free.** No author name, handle, email, or repo URL
+    in any skill, template, reference, or generated artifact. Identity is resolved in exactly
+    two places: a fork's own manifest and license files, and each generated project's own
+    `LICENSE` and Homes table. A real name found anywhere else is a build failure.
+12. **The `critic` subagent has no write tools.** `tools: Read, Grep, Glob, Bash` and
+    `disallowedTools: Write, Edit, NotebookEdit`. An agent that can fix what it finds has an
+    incentive to find less.
+
+## Conventions
+
+- **Versions move together.** `plugin.json`, `marketplace.json`, and every skill's
+  `metadata.version` must agree. Bump all of them in the same commit.
+- **Prose over bullets for reasoning, bullets for checklists.** Match the voice already in
+  the skills: direct, second person, no hedging, states why a rule exists next to the rule.
+- **Anti-rationalization sits next to the rule it protects.** Agents talk themselves out of
+  steps. A documented counter closes the loophole before the agent finds it.
+- **A skill body says what to do, not what the skill is.** The description field handles
+  triggering; the body is instructions.
+
+## Non-goals
+
+- No stack, host, or test-runner defaults baked in. Those get decided per project during
+  `/new-project` and written to that project's `DECISIONS.md`.
+- No automatic installs at first run.
+- No dependency added without recording it in the project's `DECISIONS.md`.
+- No skill added by reflex. Additions come out of `/retro`, from friction actually hit.

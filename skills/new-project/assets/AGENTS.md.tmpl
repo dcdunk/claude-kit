@@ -1,0 +1,54 @@
+# <PROJECT NAME>
+
+<One sentence: what this does for whom.>
+
+## Commands
+
+| What | Command |
+|---|---|
+| Install | `<...>` |
+| Run locally | `<...>` |
+| Test | `<...>` |
+| Typecheck | `<...>` |
+| Format | `<...>` |
+| Deploy | `<...>` |
+
+## Stack
+
+<Language, framework, data layer, hosting. One line each. Rationale lives in DECISIONS.md, not here.>
+
+## Source of truth
+
+| Asset | Authoritative system | Sync ritual |
+|---|---|---|
+| <...> | <...> | <...> |
+
+When code and the authoritative system disagree, the authoritative system wins and the
+code gets corrected, not the other way around.
+
+## Conventions
+
+- <Patterns this codebase already uses. Match them rather than introducing a second way.>
+
+## Non-goals
+
+- <Things deliberately not built. Do not add these without an explicit decision.>
+
+## Workflow
+
+Slices live in `PLAN.md`. Decisions and their rationale live in `DECISIONS.md`.
+One slice per session: `/build N`, then the critic, then `/verify`, then `/ship`.
+
+<!-- AGENTS.md is the canonical agent context file for this project: tool-agnostic, read by
+     Claude Code (via the CLAUDE.md import), Codex CLI, Cursor, Aider, Copilot, Gemini CLI,
+     and others. CLAUDE.md is a one-line pointer at this file and holds no content of its own.
+     Edit this file; never edit CLAUDE.md.
+
+     Keep this under 150 lines. It loads on every turn, so every line costs tokens for the
+     life of the project. Detail belongs in DECISIONS.md, which is read on demand.
+
+     Prune it. Every agent mistake tempts a new rule and rules rarely get removed, so the
+     documented failure mode is a file of contradictory patches competing for the same
+     attention budget. When an agent repeatedly gets something wrong, check for a stale rule
+     as well as a missing one. Update this file in the same commit as the convention it
+     documents. -->
