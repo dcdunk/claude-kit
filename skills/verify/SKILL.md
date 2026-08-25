@@ -4,7 +4,7 @@ description: Prove a slice actually works by running the real thing, not just th
   /build and before marking any slice shipped, and before any deploy.
 license: MIT
 metadata:
-  version: 0.10.0
+  version: 0.11.0
   stage: verify
 ---
 
@@ -30,8 +30,8 @@ Tests passing is evidence. It is not proof. This skill is for proof.
 5. **Spot-check the guardrails.** Open the Guardrails section of `DECISIONS.md`. For anything
    this slice touched: did a new route get its authorization check, did anything on the
    never-log list reach a log, error, or analytics event, did a secret land in source? If the
-   slice added or changed a hook, an MCP server, or an agent, re-run the config audit from the
-   `new-project` skill's `references/config-audit.md` rather than assuming it still holds.
+   slice added or changed a hook, an MCP server, or an agent, re-run the config audit that
+   `/new-project` ran rather than assuming it still holds.
 
 6. **Check the source-of-truth rituals.** Open the table in `DECISIONS.md`. For each row
    whose asset this slice touched, confirm the ritual actually happened. If the design tool

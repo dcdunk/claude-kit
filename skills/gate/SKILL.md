@@ -9,7 +9,7 @@ description: 'Run a proposed action through the deterministic hard-stop classifi
   verifies.'
 license: MIT
 metadata:
-  version: 0.10.0
+  version: 0.11.0
   stage: gate
 ---
 
@@ -85,16 +85,19 @@ The list itself, why each item is on it, and what is deliberately left off, is i
 
 Stop. Do not do the thing. Do not do a smaller version of the thing to see if it works.
 
-Then escalate, with four items and nothing else:
+Then escalate. Run the escalation through `/translate`, which has the exact shape and a
+worked example; it needs four things and nothing else:
 
 - **What is about to happen**, in one sentence, in plain language
-- **Which rule fired**, by ID, and what it matched, so a wrong call is diagnosable
+- **Why you're being asked**, which is the rule that fired, said in words rather than by ID
 - **What it affects** if it goes wrong, and whether it can be undone
 - **The deterministic checks**, as a single pass or fail
 
 No diff. No stack trace. No log excerpt. Every item on this list was chosen because it is
 answerable as a business question, so anything requiring code reading to evaluate is a defect
-in the escalation, not a thing to apologize for and send anyway.
+in the escalation, not a thing to apologize for and send anyway. Keep the rule ID in your own
+report and out of the message: it makes a wrong call diagnosable for you and means nothing to
+the person deciding.
 
 **No answer is not a yes.** Record the escalation channel and the timeout behavior in
 `DECISIONS.md` when this is installed. The only correct default when an approval request goes

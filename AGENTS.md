@@ -7,13 +7,14 @@ application. Nothing here ships to end users; it ships to other repos.
 
 `claude-kit` is one plugin (`kit`) distributed from its own marketplace repo. It carries the
 project lifecycle as skills: `new-project → scope → spec → slice → build → verify → gate →
-ship → retro`, plus two subagents and a bash guard hook. The unit of replication is the repo,
-not any individual skill.
+ship → retro`, with `translate` running across all of them wherever output reaches a person.
+Plus two subagents and a bash guard hook. The unit of replication is the repo, not any
+individual skill.
 
-Nine of the ten permitted skills exist. The one unbuilt skill is `translate`, which turns
-critic reports and hard-stop escalations into plain language a non-developer can act on. That
-name is spoken for; the tenth slot is the last one, and an eleventh idea becomes a rule inside
-an existing skill.
+**All ten slots are used. There is no eleventh.** A new idea becomes a rule inside an existing
+skill, or it does not get added. If a genuinely new stage of work appears, something has to be
+merged or removed first, and that is a decision to argue for explicitly rather than a gap to
+fill.
 
 ## Layout
 
@@ -56,7 +57,7 @@ enforce. They are not style calls and should not be relitigated in a session.
    it. Both are Claude Code-specific and mean nothing to another runtime. (`hooks.json` is
    plugin-level, not a skill, and may use `${CLAUDE_PLUGIN_ROOT}`.)
 5. **Each `SKILL.md` stays under 500 lines.** Move detail into `references/`.
-6. **Ten skills is the hard ceiling**, and nine are used. Every description sits in context permanently and
+6. **Ten skills is the hard ceiling**, and all ten are used. Every description sits in context permanently and
    competes with every other one for triggering. If an eleventh feels necessary, add a rule
    to an existing skill instead.
 7. **No `curl ... | sh` anywhere** — install path, hook, or generated template. Enforcement

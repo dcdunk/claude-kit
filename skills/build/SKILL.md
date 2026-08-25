@@ -4,7 +4,7 @@ description: Execute exactly one slice from PLAN.md, then hand the diff to an ad
   before declaring it done. Use when implementing planned work. Not for exploration or debugging.
 license: MIT
 metadata:
-  version: 0.10.0
+  version: 0.11.0
   stage: build
 ---
 
@@ -63,6 +63,13 @@ This is not optional and it is not a formality.
    "Noted" is not one of the three. Neither is silence.
 4. If the critic found something real, fix it and run the critic again on the new diff.
    Two rounds maximum, then ship what you have and log the rest.
+
+## Reporting back
+
+The critic writes for you. Anything that reaches the owner goes through `/translate` first,
+which turns findings into what they affect and whether anything is theirs to decide. A finding
+you are fixing yourself usually needs one line or none. A finding being **accepted as debt**
+always needs a line, because that is a decision someone other than you should get to make.
 
 ## Then
 

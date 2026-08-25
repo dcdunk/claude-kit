@@ -5,7 +5,7 @@ description: End-of-session review that turns friction into permanent improvemen
   something you've explained before.
 license: MIT
 metadata:
-  version: 0.10.0
+  version: 0.11.0
   stage: retro
 ---
 
@@ -90,4 +90,6 @@ fix is to make it more prominent or more concrete, not to say it twice.
 ## Report
 
 List what changed, in the project and in the kit, and what you deliberately chose not to
-encode. Commit the kit changes.
+encode. Run it through `/translate` before it reaches the owner: a retro is read by the person
+paying for the time, and "what this stops happening again" is the part they can evaluate.
+Commit the kit changes.

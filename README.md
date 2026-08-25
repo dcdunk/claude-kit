@@ -2,7 +2,7 @@
 
 A repeatable system for starting and running software projects with Claude Code.
 
-One plugin, nine skills, two subagents, covering kickoff through retrospective.
+One plugin, ten skills, two subagents, covering kickoff through retrospective.
 
 The value isn't the number of skills. It's that the workflow lives in a versioned repo
 instead of in your head, so what you learn on one project is already loaded on the next
@@ -49,6 +49,9 @@ settings. The same applies to any other kickoff or planning skill you already ha
    /ship       hard-stop check, rollback trigger, deploy
      |
    /retro      turn this session's friction into edits to this repo
+
+/translate      runs across all of them: anything reaching a person arrives as
+                plain language and a pass/fail, never a diff or a stack trace
      |
      +---------> back to /build for the next slice
 ```
@@ -65,6 +68,7 @@ settings. The same applies to any other kickoff or planning skill you already ha
 | `skills/scope/references/enforcement.md` | Which permission, sandbox, and subagent settings actually enforce a scope decision, and which look like they do |
 | `skills/gate/assets/hard-stop.sh` | The deterministic hard-stop classifier, written into each project and committed there |
 | `skills/gate/references/hard-stop-list.md` | The list, why each item is on it, and what is deliberately left off |
+| `skills/translate/references/formats.md` | Output shapes with worked before-and-after examples, and the jargon replacement table |
 | `skills/new-project/assets/*.tmpl` | What `/new-project` writes into each new repo, including `AGENTS.md.tmpl` |
 | `agents/critic.md` | Reviews diffs, has no write tools on purpose |
 | `agents/researcher.md` | External questions, sourced answers, states what it couldn't verify |
@@ -94,6 +98,14 @@ other agents that follow the spec.
 competes with every other one for triggering. A large collection of overlapping skills makes
 the agent worse at picking the right one, not better. Ten is the ceiling, and reaching it
 should take years, not weeks.
+
+**Legibility is a control, not a courtesy.** Every other control in the kit is worth nothing
+if the one message that reaches a person arrives as a stack trace, because an approval given
+without understanding is a click, not an approval. `/translate` sets the standard: if output
+would need a developer to interpret before the owner could act on it, that is a defect in the
+message. Its test is not a rubric, it is an experiment. Hand the output to someone who cannot
+read code and ask them to make the call. A follow-up question means the answer belonged in the
+message.
 
 **The hard-stop list is a script, not a paragraph.** `/gate` is a classifier a project runs,
 committed to that project's repo, carrying its own test cases. A skill telling an agent to
