@@ -5,7 +5,7 @@ description: Turn a rough project idea into a falsifiable spec with explicit non
   requirements have gotten fuzzy.
 license: MIT
 metadata:
-  version: 0.12.1
+  version: 0.13.0
   stage: spec
 ---
 
@@ -19,6 +19,28 @@ metadata:
 
 Produce or finish `SPEC.md`. A spec is done when someone else could tell you whether the
 thing works without asking you a follow-up question.
+
+## Start from the intent
+
+Read `INTENT.md` first, or the relevant file in `intent/`. It is what the originator actually
+asked for, in their words, before anyone turned it into requirements. The spec is a
+translation of it, and like any translation it can drift.
+
+Two things to do with it:
+
+- **Check every spec behavior back against it.** A behavior with no root in the intent is
+  scope that appeared somewhere between the two files. That is not automatically wrong, and it
+  is always worth naming out loud rather than shipping quietly.
+- **Carry the non-goals forward.** "What I am not asking for" in the intent becomes non-goals
+  in the spec. Dropping one silently is the most common way a small ask becomes a large build.
+
+If the intent turns out to be wrong rather than just vague, say so and update `INTENT.md`
+deliberately, as its own edit with its own reason. Do not fix it by writing a spec that
+quietly disagrees with it.
+
+If there is no intent file, this project predates the practice. Say so once and carry on with
+what exists; do not reconstruct one from the spec, because a reconstructed intent is just the
+spec with different formatting and it will corroborate whatever the spec already says.
 
 ## Interrogate first
 

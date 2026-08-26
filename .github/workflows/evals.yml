@@ -1,0 +1,73 @@
+name: evals
+
+# Model-graded evals of the skills themselves. Runs only on changes to the things that
+# have behavior, which is the article's rule: a change to a skill, hook, agent, or manifest
+# is a change to policy, and policy changes get re-tested.
+#
+# This job is NOT a gate yet, and should not be made a required check until two things are
+# true: `claude plugin eval` is enabled for the account, and the suite under evals/ has been
+# run at least once so its cases are known to work. An unrun suite is not evidence.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'skills/**'
+      - 'hooks/**'
+      - 'agents/**'
+      - '.claude-plugin/**'
+      - 'AGENTS.md'
+      - 'evals/**'
+  pull_request:
+    paths:
+      - 'skills/**'
+      - 'hooks/**'
+      - 'agents/**'
+      - '.claude-plugin/**'
+      - 'AGENTS.md'
+      - 'evals/**'
+  workflow_dispatch:
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check for a credential
+        id: cred
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then
+            echo "have=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "have=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No ANTHROPIC_API_KEY secret is set, so the evals did not run."
+            echo "::notice::This job reports success without having evaluated anything. It is not a gate."
+          fi
+
+      - name: Install Claude Code
+        if: steps.cred.outputs.have == 'true'
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run the eval suite
+        if: steps.cred.outputs.have == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          claude plugin eval . \
+            --threshold 0.8 \
+            --max-cost-usd 5 \
+            --no-publish \
+            --json evals/results/ci.json
+
+      - name: Upload results
+        if: steps.cred.outputs.have == 'true' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: evals/results/

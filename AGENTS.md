@@ -37,6 +37,10 @@ fill.
 | `skills/<name>/assets/` | `*.tmpl` files `/new-project` writes into a generated repo |
 | `agents/` | Subagent definitions (`critic`, `researcher`) |
 | `hooks/` | `hooks.json` plus the scripts it calls |
+| `tests/run-tests.sh` | Behavior tests for the guards and the classifier |
+| `evals/` | Model-graded cases for the skills. Written, never run |
+| `scripts/check-plugin.sh` | Every check, as one command. Runs in CI |
+| `.github/workflows/` | `checks.yml` gates; `evals.yml` does not, and should not until the suite has run |
 
 ## Commands
 
@@ -47,9 +51,18 @@ One command, before every commit. There is no test suite; this is the test suite
 ```
 
 It runs spec validation on all ten skills, skill structure and the ten-skill ceiling, relative
-reference resolution, JSON parsing, the hook manifest **shape**, shell syntax and exec bits,
-both guard selftests, version agreement, identity containment, and that `CLAUDE.md` still holds
-nothing.
+reference resolution, JSON and workflow YAML parsing, the hook manifest **shape**, shell syntax
+and exec bits, the behavior tests in `tests/run-tests.sh`, version agreement, identity
+containment, and that `CLAUDE.md` still holds nothing. It also runs in CI on every push.
+
+`tests/run-tests.sh` covers the executable parts: 25 cases across the classifier and both
+guards, including the fail-closed paths. No model, no network, no cost. Add a case there
+whenever a guard gains behavior.
+
+`evals/` holds model-graded cases for the skills themselves. **They have never been run**:
+`claude plugin eval` is in early access and not enabled here. They are a specification, not a
+control, and `.github/workflows/evals.yml` is deliberately not a required check. See
+`evals/README.md` before changing that.
 
 This script exists because those checks used to be a list here that a person ran by hand, and
 a `hooks.json` with valid JSON and the wrong shape shipped anyway: every check passed, and none

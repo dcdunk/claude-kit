@@ -9,7 +9,7 @@ description: 'Run a proposed action through the deterministic hard-stop classifi
   verifies.'
 license: MIT
 metadata:
-  version: 0.12.1
+  version: 0.13.0
   stage: gate
 ---
 

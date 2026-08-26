@@ -47,6 +47,15 @@ done
 python3 -c "import json;json.load(open('skills/new-project/assets/settings.json.tmpl'))" 2>/dev/null \
   && ok "settings.json.tmpl parses" || bad "settings.json.tmpl is not valid JSON"
 
+head "YAML"
+if ls .github/workflows/*.yml >/dev/null 2>&1; then
+  for f in .github/workflows/*.yml; do
+    npx -y js-yaml "$f" >/dev/null 2>&1 && ok "$f parses" || bad "$f is not valid YAML"
+  done
+else
+  ok "no workflows to check"
+fi
+
 head "Hook manifest shape"
 python3 - <<'PY' && ok "hooks.json has the shape Claude Code loads" || bad "hooks.json shape is wrong"
 import json,os,sys
@@ -77,9 +86,15 @@ for s in hooks/*.sh skills/*/assets/*.sh scripts/*.sh; do
   [ -x "$s" ] || bad "$s is not executable"
 done
 
-head "Guard selftests"
-./skills/gate/assets/hard-stop.sh --selftest >/dev/null 2>&1 && ok "hard-stop classifier" || bad "hard-stop selftest failed"
-./hooks/guard-tests.sh --selftest >/dev/null 2>&1 && ok "test-path matching" || bad "guard-tests selftest failed"
+head "Behavior tests"
+# The executable parts are the only ones that can be wrong in a way reading does not catch.
+if ./tests/run-tests.sh >/tmp/kit-tests.$$ 2>&1; then
+  ok "$(tail -1 /tmp/kit-tests.$$)"
+else
+  bad "behavior tests failed:"
+  grep '  FAIL' /tmp/kit-tests.$$ | sed 's/^/    /'
+fi
+rm -f /tmp/kit-tests.$$
 
 head "Versions agree"
 v=$(python3 -c "import json;print(json.load(open('.claude-plugin/plugin.json'))['version'])")
@@ -93,7 +108,7 @@ ok "all skills checked against $v"
 head "No identity, no fetch-piped-to-shell"
 # Only things that execute or get written into a project. Reference files that document the
 # prohibition contain the string on purpose, and flagging those trains you to ignore this check.
-if grep -rniE 'curl[^|]*\| *(sh|bash)|wget[^|]*\| *(sh|bash)' hooks/*.sh skills/*/assets/* scripts/*.sh >/dev/null 2>&1; then
+if grep -rniE 'curl[^|]*\| *(sh|bash)|wget[^|]*\| *(sh|bash)' hooks/*.sh skills/*/assets/* scripts/*.sh tests/*.sh .github/workflows/*.yml >/dev/null 2>&1; then
   bad "a fetch is piped into a shell in a script or a generated template"
 else
   ok "no fetch piped into a shell in anything that runs or ships"

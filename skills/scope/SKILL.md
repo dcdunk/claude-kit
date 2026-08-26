@@ -9,7 +9,7 @@ description: 'Decide and record what the AGENT is allowed to touch on this proje
   work.'
 license: MIT
 metadata:
-  version: 0.12.1
+  version: 0.13.0
   stage: scope
 ---
 

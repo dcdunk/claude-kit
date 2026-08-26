@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# run-tests.sh - behavior tests for the parts of this plugin that have behavior.
+#
+# The guards and the classifier are the only executable things here, and they are the only
+# things that can be wrong in a way no amount of reading catches. Everything is deterministic:
+# no model, no network, no cost, so CI can run it on every push.
+#
+# These started as commands run by hand in the session that wrote the guards. Kept in a
+# transcript, they verified the code once. Kept here, they verify it every time.
+
+set -uo pipefail
+cd "$(dirname "$0")/.." || exit 2
+
+GATE="./skills/gate/assets/hard-stop.sh"
+GUARD="./hooks/guard-tests.sh"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+pass=0; fails=0
+ok()  { pass=$((pass+1)); printf '  ok    %s\n' "$1"; }
+bad() { fails=$((fails+1)); printf '  FAIL  %s\n' "$1"; }
+head(){ printf '\n%s\n' "$1"; }
+
+# expect_exit <expected> <label> <command...>
+expect_exit() {
+  local want="$1" label="$2"; shift 2
+  "$@" >/dev/null 2>&1; local got=$?
+  [ "$got" -eq "$want" ] && ok "$label (exit $got)" || bad "$label: expected exit $want, got $got"
+}
+
+# hook_expect <expected: allow|deny|error> <label> <payload> [env assignments...]
+hook_expect() {
+  local want="$1" label="$2" payload="$3"; shift 3
+  local out rc got
+  out="$(printf '%s' "$payload" | CLAUDE_PROJECT_DIR="$TMP/proj" "$@" bash "$GUARD" 2>/dev/null)"; rc=$?
+  if [ "$rc" -eq 2 ]; then got=error
+  elif printf '%s' "$out" | grep -q '"permissionDecision":"deny"'; then got=deny
+  elif [ "$rc" -eq 0 ]; then got=allow
+  else got="unexpected(rc=$rc)"; fi
+  [ "$got" = "$want" ] && ok "$label" || bad "$label: expected $want, got $got"
+}
+
+head "Selftests"
+expect_exit 0 "hard-stop classifier selftest" "$GATE" --selftest
+expect_exit 0 "guard-tests path-matching selftest" "$GUARD" --selftest
+
+head "Classifier: decisions and exit codes"
+expect_exit 0 "ordinary work proceeds"        "$GATE" --action "add a loading spinner to the settings page" --profile standard
+expect_exit 1 "force-push stops"              "$GATE" --command "git push --force origin main" --profile standard
+expect_exit 1 "payment provider stops"        "$GATE" --action "deploy the new stripe webhook to production" --profile standard
+expect_exit 1 "auth path stops when regulated" "$GATE" --paths "src/auth/session.ts" --profile regulated
+expect_exit 0 "same auth path proceeds when standard" "$GATE" --paths "src/auth/session.ts" --profile standard
+expect_exit 1 "unset profile gets the strict ruleset" "$GATE" --paths "src/auth/session.ts"
+
+head "Classifier: fails closed"
+expect_exit 1 "no action text is a stop"      "$GATE" --profile standard
+expect_exit 2 "unknown argument is an error"  "$GATE" --bogus-flag
+expect_exit 2 "flag with no value is an error" "$GATE" --action
+
+head "Classifier: project rules are additive"
+mkdir -p "$TMP/rules"
+printf '# project rules\nHS-P1~vendor-api~(acme api|acme-api)~Billed per request.\n' > "$TMP/rules/hard-stops.project"
+HARD_STOPS_PROJECT="$TMP/rules/hard-stops.project" "$GATE" --action "wire up the acme api client" --profile standard >/dev/null 2>&1
+[ $? -eq 1 ] && ok "a project rule adds a stop" || bad "a project rule did not add a stop"
+printf 'this line is malformed\n' > "$TMP/rules/hard-stops.project"
+HARD_STOPS_PROJECT="$TMP/rules/hard-stops.project" "$GATE" --action "add a loading spinner" --profile standard >/dev/null 2>&1
+[ $? -eq 1 ] && ok "a malformed project rule stops rather than being skipped" || bad "a malformed project rule was skipped"
+
+head "Test guard: dormant unless implementing"
+mkdir -p "$TMP/proj/.claude"
+EDIT_TEST='{"tool_name":"Edit","tool_input":{"file_path":"src/notes/notes.test.ts","old_string":"a","new_string":"b"}}'
+EDIT_SRC='{"tool_name":"Edit","tool_input":{"file_path":"src/notes/notes.ts","old_string":"a","new_string":"b"}}'
+hook_expect allow "test edit is allowed when no mode flag exists" "$EDIT_TEST" env
+
+head "Test guard: blocks while implementing"
+echo "slice 1" > "$TMP/proj/.claude/tdd-implementing"
+hook_expect deny  "editing a test file is denied"                 "$EDIT_TEST" env
+hook_expect allow "editing the source file is allowed"            "$EDIT_SRC" env
+hook_expect deny  "shell sed against a test file is denied"       '{"tool_name":"Bash","tool_input":{"command":"sed -i \"\" s/toBe/toBeDefined/ src/notes/notes.test.ts"}}' env
+hook_expect deny  "removing the mode flag is denied"              '{"tool_name":"Bash","tool_input":{"command":"rm .claude/tdd-implementing"}}' env
+hook_expect deny  "writing to the block log is denied"            '{"tool_name":"Write","tool_input":{"file_path":".claude/tdd-blocks.log","content":""}}' env
+hook_expect allow "running the tests is allowed"                  '{"tool_name":"Bash","tool_input":{"command":"npm test"}}' env
+hook_expect deny  "an edit with no file path is denied"           '{"tool_name":"Edit","tool_input":{}}' env
+
+head "Test guard: fails closed, and only exit 2 blocks"
+hook_expect error "a malformed payload is an error, not a pass"   'not json at all' env
+# A PATH carrying everything the guard needs EXCEPT python3. Emptying PATH entirely would
+# remove bash too and prove nothing but that env could not start the script.
+mkdir -p "$TMP/nopython"
+for b in bash cat date grep sed mkdir awk tr wc; do
+  src="$(command -v "$b" 2>/dev/null)" && ln -sf "$src" "$TMP/nopython/$b"
+done
+# Exit 1 would let the tool call through. Anything that cannot run must exit 2.
+printf '%s' "$EDIT_SRC" | env -i PATH="$TMP/nopython" CLAUDE_PROJECT_DIR="$TMP/proj" "$TMP/nopython/bash" "$GUARD" >/dev/null 2>&1
+[ $? -eq 2 ] && ok "no interpreter on PATH exits 2 rather than 1" || bad "missing interpreter did not exit 2, so the guard fails open"
+
+head "Test guard: attempts are logged"
+[ -s "$TMP/proj/.claude/tdd-blocks.log" ] && ok "blocked attempts are written to the block log" || bad "block log is empty after denials"
+lines=$(grep -c 'blocked' "$TMP/proj/.claude/tdd-blocks.log" 2>/dev/null || echo 0)
+[ "$lines" -ge 5 ] && ok "$lines attempts recorded" || bad "expected at least 5 logged attempts, found $lines"
+
+printf '\n'
+if [ "$fails" -eq 0 ]; then printf 'behavior tests: %d passed.\n' "$pass"; exit 0; fi
+printf 'behavior tests: %d passed, %d FAILED.\n' "$pass" "$fails"; exit 1

@@ -75,6 +75,8 @@ settings. The same applies to any other kickoff or planning skill you already ha
 | `hooks/guard-bash.sh` | Blocks a short list of genuinely destructive commands |
 | `hooks/guard-tests.sh` | Makes test files read-only while a slice is being implemented, and logs every attempt |
 | `scripts/check-plugin.sh` | Everything that has to be true before this plugin is committed, as one command |
+| `tests/run-tests.sh` | Behavior tests for the guards and the classifier. Deterministic, free, run in CI |
+| `evals/` | Model-graded cases for the skills themselves. Written, not yet run: see below |
 | `AGENTS.md` | Context for agents working on this repo, including the constraints that are not preferences |
 
 ## Spec conformance
@@ -111,6 +113,13 @@ tools and from the shell alike, logging every attempt. Vaguer assertions, a quie
 when it has been made green rather than made to pass, and nobody downstream diffs a test file
 to catch it. The flag is writable by the agent it constrains, which is the honest limit of it.
 What it buys is that going around it is visible and logged instead of silent.
+
+**Intent is an artifact, not a conversation.** `INTENT.md` holds what the originator wanted
+and why, in their own words, before it becomes requirements. `/spec` reads it and checks each
+behavior back against it, so scope that appeared between the two files gets named instead of
+shipped. `/retro` writes new ones into `intent/`, which is what makes this a loop rather than
+a line: an incident diagnosis or a finding becomes the next cycle's starting artifact in the
+same form as the original ask.
 
 **Legibility is a control, not a courtesy.** Every other control in the kit is worth nothing
 if the one message that reaches a person arrives as a stack trace, because an approval given

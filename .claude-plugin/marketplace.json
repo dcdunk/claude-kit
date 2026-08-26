@@ -8,7 +8,7 @@
       "name": "kit",
       "source": "./",
       "description": "Repeatable project system: spec, slice, build, verify, ship, retro.",
-      "version": "0.12.1"
+      "version": "0.13.0"
     }
   ]
 }

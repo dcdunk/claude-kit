@@ -5,7 +5,7 @@ description: End-of-session review that turns friction into permanent improvemen
   something you've explained before.
 license: MIT
 metadata:
-  version: 0.12.1
+  version: 0.13.0
   stage: retro
 ---
 
@@ -50,6 +50,12 @@ Each finding goes in exactly one place:
 | Something the agent should do differently in every project | a skill in `claude-kit` |
 | Something that should be enforced, not remembered | a hook in `.claude/settings.json` |
 | A one-off | nowhere. Say so and drop it. |
+| Work that should happen but is not this session's job | a new dated file in `intent/` |
+
+That second-to-last row is how the loop closes rather than ends. A finding that needs building
+is not a retro action item buried in a summary; it is the next cycle's starting artifact,
+written in the same form as the original ask so `/spec` can pick it up cold. An incident
+diagnosis becomes an intent the same way.
 
 That last row matters. The failure mode of retro skills is that everything becomes a
 permanent rule, and after ten sessions the kit is bloated with rules that fired once.

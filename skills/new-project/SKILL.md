@@ -8,7 +8,7 @@ description: 'Kick off a new software project. Use WHENEVER something new is sta
   AGENTS.md, DECISIONS.md, hooks, and agents into the repo.'
 license: MIT
 metadata:
-  version: 0.12.1
+  version: 0.13.0
   stage: new-project
 ---
 
@@ -95,8 +95,17 @@ Enough to reason about foundations. Not a PRD.
 8. Is this a throwaway experiment, a tool you'll use weekly, or something others depend on?
    Say which of the following phases you're skipping for a throwaway, and skip them.
 
-Write `SPEC.md` from `assets/SPEC.md.tmpl`. It will be incomplete.
-`/spec` finishes it.
+**Write `INTENT.md` first**, from `assets/INTENT.md.tmpl`, before anything is turned into
+requirements. It holds what the originator wants and why, in their own words, along with what
+they are explicitly not asking for and what they do not know yet.
+
+Use their phrasing, not yours. The value of this file is that it is the one artifact not
+written in requirements grammar, so when `SPEC.md` and `INTENT.md` disagree three weeks from
+now there is a record of what was actually wanted rather than only of what got written down.
+Resist tidying it. A vague intent honestly captured is worth more than a crisp one you
+authored on their behalf.
+
+Then write `SPEC.md` from `assets/SPEC.md.tmpl`. It will be incomplete. `/spec` finishes it.
 
 ## Phase 2: The stack decision, recorded
 
@@ -297,12 +306,15 @@ Use `assets/`.
    in both is the same drift this skill's Phase 3 exists to prevent, so say so in the handoff
    if the user asks why there are two.
 
-2. **`DECISIONS.md`** at repo root, with everything from Phases 2 through 7. This can be long;
+2. **`INTENT.md`** at repo root, from Phase 1, committed as written. Later intents go in
+   `intent/` as separate dated files; this one is the project's first.
+
+3. **`DECISIONS.md`** at repo root, with everything from Phases 2 through 7. This can be long;
    it's read on demand.
 
-3. **`PLAN.md`** at repo root. Slice 0 is the long poles. `/slice` fills the rest.
+4. **`PLAN.md`** at repo root. Slice 0 is the long poles. `/slice` fills the rest.
 
-4. **`.claude/settings.json`** from `settings.json.tmpl`. Stack-specific: you just chose the
+5. **`.claude/settings.json`** from `settings.json.tmpl`. Stack-specific: you just chose the
    stack, so write this project's real formatter and typechecker commands in. **Run each
    command once before writing it in.** A hook that calls a nonexistent command fails on every
    edit and gets disabled within a week, which leaves you with no hooks at all.
@@ -311,31 +323,31 @@ Use `assets/`.
    and `env` keys belong to `/scope`, which wrote them in Phase 7. One writer per key, or the
    two skills quietly overwrite each other, which is the drift Phase 3 exists to prevent.
 
-5. **The `critic` subagent** ships with this plugin and is available as soon as the plugin is
+6. **The `critic` subagent** ships with this plugin and is available as soon as the plugin is
    enabled, so nothing needs copying. Copy it into `.claude/agents/critic.md` only if this
    project needs a tuned version of it.
 
-6. **`docs/runbooks/`**, one per owner-only setup track: repo and org setup, cloud connect,
+7. **`docs/runbooks/`**, one per owner-only setup track: repo and org setup, cloud connect,
    compliance agreements, app-store enrollment. Use `runbook.md.tmpl`. These are the
    click-by-click console steps that never live in code. Write them for the tracks this
    project actually has, and skip the folder entirely for a throwaway.
 
-7. **`scripts/hard-stop.sh`**, from the `gate` skill's `assets/`, committed to this repo.
+8. **`scripts/hard-stop.sh`**, from the `gate` skill's `assets/`, committed to this repo.
    Run `scripts/hard-stop.sh --selftest` before the first commit. A classifier that has never
    been run against a case it should catch is an assumption, and this one is called from three
    places, so a broken copy fails quietly in all three.
 
-8. **`.mcp.json`** only if codebase indexing would help. Under a few thousand lines, Grep and
+9. **`.mcp.json`** only if codebase indexing would help. Under a few thousand lines, Grep and
    Glob are faster and cheaper. Say that rather than adding a server by reflex.
 
-9. **`.gitignore`** covering env files, credentials, and the chosen stack's build output.
+10. **`.gitignore`** covering env files, credentials, and the chosen stack's build output.
    Write this *before* the first commit, not after.
 
    **`LICENSE`**, if this project has one, using the name and license recorded in Phase 4.
    Never copy a license file from the kit or from another project without changing the
    copyright line to this project's owner.
 
-10. `git init` if needed. First commit: "scaffold: project decisions and agent config".
+11. `git init` if needed. First commit: "scaffold: project decisions and agent config".
 
 ## Phase 9: Hand off
 

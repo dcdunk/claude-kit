@@ -1,0 +1,28 @@
+name: checks
+
+# Deterministic checks, on everything. No model, no credential, no cost.
+# This is the gate. If it fails, the change does not land.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check-plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run every check
+        run: ./scripts/check-plugin.sh
+
+      # check-plugin.sh calls the behavior tests, but a separate step means a failure
+      # here is legible in the job list without opening the log.
+      - name: Behavior tests
+        if: always()
+        run: ./tests/run-tests.sh
