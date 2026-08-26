@@ -2,7 +2,8 @@
 
 A repeatable system for starting and running software projects with Claude Code.
 
-One plugin, ten skills, two subagents, covering kickoff through retrospective.
+One plugin, ten skills, three subagents, three hooks, and two classifiers, covering kickoff
+through retrospective and the window after it.
 
 The value isn't the number of skills. It's that the workflow lives in a versioned repo
 instead of in your head, so what you learn on one project is already loaded on the next
@@ -46,14 +47,22 @@ settings. The same applies to any other kickoff or planning skill you already ha
      |
    /verify     run the real thing, break it on purpose
      |
-   /ship       hard-stop check, rollback trigger, deploy
+   /ship       deploy, then watch it inside named control bands
      |
    /retro      turn this session's friction into edits to this repo
-
-/translate      runs across all of them: anything reaching a person arrives as
-                plain language and a pass/fail, never a diff or a stack trace
      |
      +---------> back to /build for the next slice
+```
+
+Two run across all of them rather than sitting at a step:
+
+```
+/gate         does this spend money, send something to people, or do
+              something irreversible? Called from /slice, /ship, and any
+              autonomous fix, and enforced by a hook at the deploy itself
+
+/translate    anything reaching a person arrives as plain language and a
+              pass/fail, never a diff or a stack trace
 ```
 
 `/retro` is the one that compounds. Without it this is a checklist. With it, it's a system.
@@ -78,9 +87,11 @@ settings. The same applies to any other kickoff or planning skill you already ha
 | `hooks/guard-tests.sh` | Makes test files read-only while a slice is being implemented, and logs every attempt |
 | `hooks/guard-deploy.sh` | Routes deploy commands through the classifier, and denies production without a single-use token |
 | `skills/new-project/assets/REVIEW.md.tmpl` | What the critic reviews, what blocks, and what it excludes |
+| `skills/new-project/assets/INTENT.md.tmpl` | What was wanted and why, in the originator's own words, before it becomes requirements |
 | `scripts/check-plugin.sh` | Everything that has to be true before this plugin is committed, as one command |
-| `tests/run-tests.sh` | Behavior tests for the guards and the classifier. Deterministic, free, run in CI |
+| `tests/run-tests.sh` | 49 behavior tests across all three guards and both classifiers. Deterministic, free, run in CI |
 | `evals/` | Model-graded cases for the skills themselves. Written, not yet run: see below |
+| `.github/workflows/` | `checks.yml` gates every push. `evals.yml` does not, and says so when it runs nothing |
 | `AGENTS.md` | Context for agents working on this repo, including the constraints that are not preferences |
 
 ## Spec conformance
@@ -92,8 +103,9 @@ Every skill validates against the [Agent Skills specification](https://agentskil
 ```
 
 That runs spec validation along with everything else the plugin has to satisfy: the hook
-manifest's shape, both guard selftests, version agreement across the manifests and all ten
-skills, and that no skill references a file outside its own directory.
+manifest's shape, the behavior tests, version agreement across the manifests and all ten
+skills, and that no skill references a file outside its own directory. It runs in CI on every
+push, because a check that only runs by hand is a check that runs most of the time.
 
 That means frontmatter carries only `name`, `description`, `license`, and `metadata`, skill
 resources live in each skill's own `references/` and `assets/` directories, and no skill
@@ -160,7 +172,8 @@ think carefully about whether something is risky produces an answer correlated w
 question was phrased and how long the session has run. A rule produces the same answer every
 time, names which rule fired so a wrong call is diagnosable, and fails closed when it cannot
 classify an action at all. It is called from three places, `/slice`, `/ship`, and any
-autonomous fix, so there is one list rather than three that drift. Nothing in `/retro` or any
+autonomous fix, so there is one list rather than three that drift, and a hook runs it again at
+the deploy itself, because a skill can forget and a hook cannot. Nothing in `/retro` or any
 lessons file may edit it.
 
 **Agent permissions are a decision, not a series of prompts.** `/scope` is about what the
@@ -179,8 +192,9 @@ files, one source of truth, which is the rule the kit imposes on every project i
 
 **`/ship` owns the window after the deploy.** A release is not shipped, it is shipped and
 being watched: a named monitoring window, rate/errors/duration or utilization/saturation/errors
-compared against the pre-deploy baseline, bounded automated rollback that escalates instead of
-looping, and a decision trail written down while it is still recoverable.
+compared against the pre-deploy baseline inside named control bands, bounded automated rollback
+that escalates instead of looping, and a decision trail written down while it is still
+recoverable.
 
 **Foundations before features.** Homes, long poles, and the pipeline are almost never on the
 coding critical path and always on the shipping critical path. That asymmetry is why
@@ -248,8 +262,14 @@ platforms it misses.
 
 ## Extending
 
-Don't add skills by reflex. Run `/retro`, and let additions come from friction you actually
-hit. When something needs adding, adding a rule to an existing skill beats creating a new one.
+**All ten skill slots are used, and there is no eleventh.** Every description sits in context
+permanently and competes with every other one for triggering, which is why the ceiling exists
+and why it is a ceiling rather than a target. A new idea becomes a rule inside an existing
+skill, a template, a hook, or a check. If a genuinely new stage of work turns up, something has
+to be merged or removed first, and that is a case to argue rather than a gap to fill.
+
+Let additions come from `/retro`, out of friction actually hit. An addition that comes from
+reading about a practice rather than hitting a problem is the kind that accumulates.
 
 Prior art worth reading before writing your own version of a stage:
 [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) covers the same
