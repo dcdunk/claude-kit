@@ -72,6 +72,8 @@ settings. The same applies to any other kickoff or planning skill you already ha
 | `skills/new-project/assets/*.tmpl` | What `/new-project` writes into each new repo, including `AGENTS.md.tmpl` |
 | `agents/critic.md` | Reviews diffs, has no write tools on purpose |
 | `agents/researcher.md` | External questions, sourced answers, states what it couldn't verify |
+| `agents/diagnostician.md` | Investigates a production anomaly read-only, returns a ranked hypothesis |
+| `skills/ship/assets/control-band.sh` | Decides which control band a metric reading is in, written into each project |
 | `hooks/guard-bash.sh` | Blocks a short list of genuinely destructive commands |
 | `hooks/guard-tests.sh` | Makes test files read-only while a slice is being implemented, and logs every attempt |
 | `scripts/check-plugin.sh` | Everything that has to be true before this plugin is committed, as one command |
@@ -113,6 +115,13 @@ tools and from the shell alike, logging every attempt. Vaguer assertions, a quie
 when it has been made green rather than made to pass, and nobody downstream diffs a test file
 to catch it. The flag is writable by the agent it constrains, which is the honest limit of it.
 What it buys is that going around it is visible and logged instead of silent.
+
+**The response is decided before the reading exists.** "Investigate anything that looks off"
+is not a monitoring plan, because at 3am every graph looks like it might be nothing. `/ship`
+puts three bands around each metric with a fixed response: one sigma logs, two sigma diagnoses
+read-only through a subagent with no write tools, three sigma runs a named pre-approved runbook
+or opens a PR, and both of those still go through the hard-stop classifier. A band that cannot
+be computed is treated as a breach, because that means the metric is not being watched.
 
 **Intent is an artifact, not a conversation.** `INTENT.md` holds what the originator wanted
 and why, in their own words, before it becomes requirements. `/spec` reads it and checks each

@@ -168,6 +168,30 @@ the owner. Editing a rule to get past a stop is the failure the classifier exist
 |---|---|---|---|
 | <...> | <...> | <...> | <owner, never a retro> |
 
+## Control bands
+
+What each metric's baseline is, and what may happen at each distance from it. Decided before
+the reading exists, because at 3am every graph looks like it might be nothing. Classified by
+`scripts/control-band.sh`, called during the post-deploy window and by anything watching after.
+
+| Metric | Baseline | Sigma | Direction that matters | Where the number comes from |
+|---|---|---|---|---|
+| <error rate> | <...> | <...> | high / low / both | <the dashboard, query, or command> |
+| <p95 latency> | <...> | <...> | high | <...> |
+| <a business metric that would notice a silent failure> | <...> | <...> | low | <...> |
+
+**Responses, fixed in advance**
+| Band | What may happen |
+|---|---|
+| 1 sigma | Log only |
+| 2 sigma | Diagnose read-only, via the `diagnostician` subagent, which has no write tools |
+| 3 sigma | Run the named pre-approved runbook, or open a PR. Both through the hard-stop classifier |
+| Cannot compute | Treat as a breach. A band that will not compute is a metric nobody is watching |
+
+- Pre-approved runbooks, by metric: <docs/runbooks/<name>.md, or "none, so 3 sigma escalates">
+- Baselines last measured on: <date>. A baseline from before the last three releases is fiction.
+- Bands reviewed after an incident: yes / no, on <date>
+
 ## Rollback
 
 - Signal that means roll back: <...>

@@ -35,7 +35,7 @@ fill.
 | `skills/<name>/SKILL.md` | One skill per directory. `name` must equal the directory name |
 | `skills/<name>/references/` | Loaded on demand, keeps SKILL.md short |
 | `skills/<name>/assets/` | `*.tmpl` files `/new-project` writes into a generated repo |
-| `agents/` | Subagent definitions (`critic`, `researcher`) |
+| `agents/` | Subagent definitions (`critic`, `researcher`, `diagnostician`) |
 | `hooks/` | `hooks.json` plus the scripts it calls |
 | `tests/run-tests.sh` | Behavior tests for the guards and the classifier |
 | `evals/` | Model-graded cases for the skills. Written, never run |
@@ -116,9 +116,10 @@ enforce. They are not style calls and should not be relitigated in a session.
     checks its mode flag before it parses anything, so the strict-failure behavior applies only
     while a slice is being implemented.
 
-15. **The `critic` subagent has no write tools.** `tools: Read, Grep, Glob, Bash` and
-    `disallowedTools: Write, Edit, NotebookEdit`. An agent that can fix what it finds has an
-    incentive to find less.
+15. **The `critic` and `diagnostician` subagents have no write tools.** Both carry
+    `tools: Read, Grep, Glob, Bash` and `disallowedTools: Write, Edit, NotebookEdit`. An agent
+    that can fix what it finds has an incentive to find less, and an agent that can act on its
+    own hypothesis acts on it before the hypothesis is good.
 
 ## Conventions
 

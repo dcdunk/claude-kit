@@ -100,6 +100,21 @@ reported as controls are controls.
       agent it constrains. What it buys is that tampering becomes visible and logged instead of
       silent; `gate` covers the same ground at the action level.
 
+## Control bands
+
+- [ ] **Every metric in the bands table has a baseline, a sigma, and a stated direction.** A
+      row without a direction treats a healthy move as a breach, which teaches everyone to
+      ignore the output.
+- [ ] **The baseline was measured recently.** A baseline from before the last three releases
+      describes a system that no longer exists.
+- [ ] **`scripts/control-band.sh --selftest` passes**, if the project has one.
+- [ ] **Each 3 sigma response names a real runbook** in `docs/runbooks/`, or says explicitly
+      that there is none and the band escalates to a person instead.
+- [ ] **The 2 sigma response has no write path.** Confirm the diagnosing agent lists no write
+      tools. "Read-only" as an instruction is not read-only.
+- [ ] **Exit code 4 is treated as a breach** wherever the script is called. A band that cannot
+      be computed is a metric nobody is watching.
+
 ## Hard stops
 
 - [ ] **`scripts/hard-stop.sh` exists, is executable, and is committed.** It is called from

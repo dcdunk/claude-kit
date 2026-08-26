@@ -12,6 +12,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
 
 GATE="./skills/gate/assets/hard-stop.sh"
+BAND="./skills/ship/assets/control-band.sh"
 GUARD="./hooks/guard-tests.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -43,6 +44,7 @@ hook_expect() {
 head "Selftests"
 expect_exit 0 "hard-stop classifier selftest" "$GATE" --selftest
 expect_exit 0 "guard-tests path-matching selftest" "$GUARD" --selftest
+expect_exit 0 "control-band selftest" "$BAND" --selftest
 
 head "Classifier: decisions and exit codes"
 expect_exit 0 "ordinary work proceeds"        "$GATE" --action "add a loading spinner to the settings page" --profile standard
@@ -65,6 +67,23 @@ HARD_STOPS_PROJECT="$TMP/rules/hard-stops.project" "$GATE" --action "wire up the
 printf 'this line is malformed\n' > "$TMP/rules/hard-stops.project"
 HARD_STOPS_PROJECT="$TMP/rules/hard-stops.project" "$GATE" --action "add a loading spinner" --profile standard >/dev/null 2>&1
 [ $? -eq 1 ] && ok "a malformed project rule stops rather than being skipped" || bad "a malformed project rule was skipped"
+
+head "Control bands: the band is the exit code"
+expect_exit 0 "within band"        "$BAND" --metric err --baseline 0.4 --stddev 0.15 --observed 0.45
+expect_exit 1 "one sigma"          "$BAND" --metric err --baseline 0.4 --stddev 0.15 --observed 0.62
+expect_exit 2 "two sigma"          "$BAND" --metric err --baseline 0.4 --stddev 0.15 --observed 0.78
+expect_exit 3 "three sigma"        "$BAND" --metric err --baseline 0.4 --stddev 0.15 --observed 1.10
+expect_exit 0 "a healthy fall is not a breach when only a rise matters" \
+  "$BAND" --metric latency --baseline 200 --stddev 20 --observed 120 --direction high
+expect_exit 3 "a fall past three sigma when only a fall matters" \
+  "$BAND" --metric checkout --baseline 62 --stddev 3 --observed 51 --direction low
+
+head "Control bands: fails closed"
+expect_exit 4 "a missing baseline cannot be classified"  "$BAND" --metric err --stddev 0.15 --observed 1.1
+expect_exit 4 "a zero sigma cannot be classified"        "$BAND" --metric err --baseline 0.4 --stddev 0 --observed 1.1
+expect_exit 4 "a non-numeric reading cannot be classified" "$BAND" --metric err --baseline 0.4 --stddev 0.15 --observed abc
+expect_exit 4 "an unknown direction cannot be classified" "$BAND" --metric err --baseline 0.4 --stddev 0.15 --observed 1.1 --direction sideways
+expect_exit 4 "an unknown argument cannot be classified"  "$BAND" --bogus
 
 head "Test guard: dormant unless implementing"
 mkdir -p "$TMP/proj/.claude"

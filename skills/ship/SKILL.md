@@ -6,7 +6,7 @@ description: Pre-deploy checklist, release, and the post-deploy monitoring windo
   a slice or set of slices is ready to go live, and for operating a release immediately after.
 license: MIT
 metadata:
-  version: 0.13.0
+  version: 0.14.0
   stage: ship
 ---
 
@@ -74,12 +74,12 @@ users. Say which and why.
 
 - Confirm the thing works in the target environment, by using it. Same standard as
   `/verify` step 3.
-- **Baseline and compare.** For anything request-driven, watch rate, errors, and duration.
-  For anything resource-driven, watch utilization, saturation, and errors. Any metric
-  diverging from its pre-deploy baseline is a signal to investigate before moving on, not
-  after the window closes. If the project has no instrumentation to read, say so plainly:
-  that means the window is being watched by hand or not at all, which is a finding for
-  `/retro`, not a detail to skip past.
+- **Baseline and compare, against named bands.** For anything request-driven, watch rate,
+  errors, and duration. For anything resource-driven, watch utilization, saturation, and
+  errors. Which band each reading falls in, and what that band permits, is the next section.
+  If the project has no instrumentation to read, say so plainly: that means the window is
+  being watched by hand or not at all, which is a finding for `/retro`, not a detail to skip
+  past.
 - **Watch for the rollback signal** you wrote in `DECISIONS.md`, for the window you defined.
 - **Bound automated rollbacks.** If rollback is automated, it stops after N consecutive
   attempts and escalates rather than looping. A rollback that keeps re-triggering is worse
@@ -90,3 +90,50 @@ users. Say which and why.
 - **Log what happened with enough context to reconstruct it later**: what shipped, what was
   watched, what the numbers did, what was decided. Outcomes alone are not enough; the
   decision trail is the thing that is impossible to recover after the fact.
+
+
+## Control bands
+
+"Investigate anything that looks off" is not a monitoring plan, because at 3am, alone, with a
+graph that looks slightly wrong, every reading looks like it might be nothing. The fix is to
+decide the response before the reading exists.
+
+Three bands per metric, each with a fixed response:
+
+| Band | Distance from baseline | What may happen |
+|---|---|---|
+| 1 sigma | Ordinary variation | **Log only.** Record it and move on. Acting here is how a band stops meaning anything, because a band that fires constantly gets ignored exactly like a guard that does |
+| 2 sigma | Worth understanding | **Diagnose, read-only.** Form a hypothesis and gather the evidence for it. No writes, no deploys, no config changes, no "quick fix while I'm in here" |
+| 3 sigma | Worth acting on | **Act.** Run the pre-approved runbook for this metric, or open a PR. Both go through the hard-stop classifier first, because a fix at 3am is still a change |
+
+Classify with the script, rather than by eye:
+
+```bash
+scripts/control-band.sh --metric error_rate --baseline 0.4 --stddev 0.15 --observed 1.1
+```
+
+Exit codes are the band: 0 within, 1, 2, 3, and **4 meaning it could not be computed**. Exit 4
+is not "probably fine". A band that cannot be computed is a metric nobody is actually
+watching, and that is a finding in itself.
+
+**Set `--direction`.** A metric that only matters when it rises, like latency or error rate,
+takes `high`; one that only matters when it falls, like checkout completions, takes `low`.
+Treating a healthy move as a breach is the fastest way to teach yourself to ignore the output.
+
+**The 2 sigma tier is read-only, and that is enforced rather than promised.** Run the
+diagnosis through the `diagnostician` subagent, which ships with this plugin and has no write
+tools. An agent that can act on its own hypothesis will, and a hypothesis acted on at 2 sigma
+is a change made on a guess, during a window, with nobody reviewing it.
+
+**At 3 sigma, a fix is still a change.** The pre-approved runbook is pre-approved because
+somebody decided in advance, wrote it into `docs/runbooks/`, and it does exactly what it says.
+Anything outside it goes through `/gate` like any other action, and opening a PR is where it
+ends, not merging one.
+
+**Bands do not replace the rollback trigger.** They cover metrics with a baseline. The
+rollback trigger covers the thing you already know would be bad, and it fires on correlated
+signals rather than one metric alone. Both are written in `DECISIONS.md` before the deploy.
+
+**A diagnosis becomes an intent.** When the window closes, anything that needs building goes
+into `intent/` as a dated file, in the same form as an original ask, so `/spec` can pick it up
+cold. That is what makes this a loop rather than an incident that ends when the graph recovers.

@@ -8,7 +8,7 @@ description: 'Kick off a new software project. Use WHENEVER something new is sta
   AGENTS.md, DECISIONS.md, hooks, and agents into the repo.'
 license: MIT
 metadata:
-  version: 0.13.0
+  version: 0.14.0
   stage: new-project
 ---
 
@@ -332,22 +332,26 @@ Use `assets/`.
    click-by-click console steps that never live in code. Write them for the tracks this
    project actually has, and skip the folder entirely for a throwaway.
 
-8. **`scripts/hard-stop.sh`**, from the `gate` skill's `assets/`, committed to this repo.
+8. **`scripts/control-band.sh`**, from the `ship` skill's `assets/`, if this project has any
+   instrumentation to read. Run `scripts/control-band.sh --selftest` once. Skip it for a
+   project with no metrics, and say that the monitoring window is therefore watched by hand.
+
+9. **`scripts/hard-stop.sh`**, from the `gate` skill's `assets/`, committed to this repo.
    Run `scripts/hard-stop.sh --selftest` before the first commit. A classifier that has never
    been run against a case it should catch is an assumption, and this one is called from three
    places, so a broken copy fails quietly in all three.
 
-9. **`.mcp.json`** only if codebase indexing would help. Under a few thousand lines, Grep and
+10. **`.mcp.json`** only if codebase indexing would help. Under a few thousand lines, Grep and
    Glob are faster and cheaper. Say that rather than adding a server by reflex.
 
-10. **`.gitignore`** covering env files, credentials, and the chosen stack's build output.
+11. **`.gitignore`** covering env files, credentials, and the chosen stack's build output.
    Write this *before* the first commit, not after.
 
    **`LICENSE`**, if this project has one, using the name and license recorded in Phase 4.
    Never copy a license file from the kit or from another project without changing the
    copyright line to this project's owner.
 
-11. `git init` if needed. First commit: "scaffold: project decisions and agent config".
+12. `git init` if needed. First commit: "scaffold: project decisions and agent config".
 
 ## Phase 9: Hand off
 
