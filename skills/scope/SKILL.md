@@ -9,7 +9,7 @@ description: 'Decide and record what the AGENT is allowed to touch on this proje
   work.'
 license: MIT
 metadata:
-  version: 0.14.0
+  version: 0.15.0
   stage: scope
 ---
 
@@ -157,7 +157,38 @@ Record which one, what the writable paths are, and which commands are deliberate
 from the sandbox and why. `references/enforcement.md` has the settings block and the platform
 caveats.
 
-## 6. Subagent fan-out cap
+## 6. Autonomy per environment
+
+The five blocks above are one setting for the whole project. That is the wrong shape for the
+thing that matters most, because "may run the deploy command" means something different aimed
+at a scratch environment than aimed at the one with real users in it.
+
+Three tiers, and say which environments this project actually has before filling them in. One
+environment is a legitimate answer for a weekend project; say so rather than inventing three.
+
+| Environment | The agent may | Enforced by |
+|---|---|---|
+| Development | Everything in the allow-list, including deploying, with no approval | The scope rules above, and nothing else needed |
+| Staging | The same, plus deploys, still with no approval, against synthetic data only | Separate credentials from production, so a mistake cannot reach real records |
+| Production | Read and diagnose. Deploys and migrations need an approval that names the specific action | The deploy hook, which denies a production deploy without a matching single-use token |
+
+Three rules that make the tiers real rather than aspirational:
+
+- **Separate credentials per environment, always.** One credential that reaches both staging
+  and production means the boundary between them is a naming convention, and naming
+  conventions do not survive a confused agent at 2am.
+- **Production credentials are read-only by default.** Write access to production is a case
+  someone makes for a specific operation, recorded with that operation named. "Deploys need
+  it" is not the name of an operation.
+- **Regulated projects: staging holds synthetic data only.** If staging has real records in
+  it, there are two production environments and one of them has weaker controls.
+
+The production tier is enforced by `hooks/guard-deploy.sh`, which ships with this plugin. It
+routes deploy-shaped commands through the hard-stop classifier and denies anything aimed at
+production without a token containing that exact command. The token is consumed on use, so an
+approval cannot be left switched on, which is the failure mode of every standing exception.
+
+## 7. Subagent fan-out cap
 
 Two rules, both aimed at the same failure: one bad instruction multiplying across parallel
 workers faster than anything can catch it.
@@ -173,7 +204,7 @@ workers faster than anything can catch it.
 
 ## Write it down
 
-Write all six into `DECISIONS.md` under **Agent scope**, using the table already in the
+Write all seven into `DECISIONS.md` under **Agent scope**, using the table already in the
 template. Include a "reviewed on" date. This section is what `/slice` reads to state the
 permissions a slice needs, what `/build` conforms to, and what the config audit checks against,
 so a decision that stays in the session transcript is a decision that didn't happen.
@@ -209,7 +240,7 @@ session. Changes land through this skill, with a reason written down.
 
 ## Finish
 
-Report six lines, one per block, each saying what was decided and **whether it is enforced or
+Report seven lines, one per block, each saying what was decided and **whether it is enforced or
 merely written down**. Then name the deny rule you tested and what happened. If some part of
 this could not be enforced in this runtime, say which part, rather than letting the written
 version stand in for a control.

@@ -76,6 +76,8 @@ settings. The same applies to any other kickoff or planning skill you already ha
 | `skills/ship/assets/control-band.sh` | Decides which control band a metric reading is in, written into each project |
 | `hooks/guard-bash.sh` | Blocks a short list of genuinely destructive commands |
 | `hooks/guard-tests.sh` | Makes test files read-only while a slice is being implemented, and logs every attempt |
+| `hooks/guard-deploy.sh` | Routes deploy commands through the classifier, and denies production without a single-use token |
+| `skills/new-project/assets/REVIEW.md.tmpl` | What the critic reviews, what blocks, and what it excludes |
 | `scripts/check-plugin.sh` | Everything that has to be true before this plugin is committed, as one command |
 | `tests/run-tests.sh` | Behavior tests for the guards and the classifier. Deterministic, free, run in CI |
 | `evals/` | Model-graded cases for the skills themselves. Written, not yet run: see below |
@@ -115,6 +117,20 @@ tools and from the shell alike, logging every attempt. Vaguer assertions, a quie
 when it has been made green rather than made to pass, and nobody downstream diffs a test file
 to catch it. The flag is writable by the agent it constrains, which is the honest limit of it.
 What it buys is that going around it is visible and logged instead of silent.
+
+**A skill can forget; a hook cannot.** `/gate` is called from three skills, which is three
+places it can be skipped. `guard-deploy.sh` wires the same classifier where skipping is not
+available: every deploy-shaped command is routed through it, and anything aimed at production
+is denied unless a token containing that exact command is present. The token is consumed on
+use, so one approval buys one deploy and an approval cannot be left switched on, which is the
+failure mode of every standing exception. Routing is deliberately over-inclusive, because a
+false match costs one subprocess and a miss costs a production deploy nobody authorized.
+
+**The review is defined by the project, not by the reviewer.** `REVIEW.md` names the passes,
+which findings block and which advise, and which paths are excluded. Exclusions are the
+dangerous half, so the critic reports which ones applied to the diff, an exclusion needs a
+reason about the code rather than about the review, and nothing on the hard-stop list can be
+excluded at all.
 
 **The response is decided before the reading exists.** "Investigate anything that looks off"
 is not a monitoring plan, because at 3am every graph looks like it might be nothing. `/ship`

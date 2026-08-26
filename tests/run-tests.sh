@@ -14,6 +14,7 @@ cd "$(dirname "$0")/.." || exit 2
 GATE="./skills/gate/assets/hard-stop.sh"
 BAND="./skills/ship/assets/control-band.sh"
 GUARD="./hooks/guard-tests.sh"
+DEPLOY="./hooks/guard-deploy.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -45,6 +46,7 @@ head "Selftests"
 expect_exit 0 "hard-stop classifier selftest" "$GATE" --selftest
 expect_exit 0 "guard-tests path-matching selftest" "$GUARD" --selftest
 expect_exit 0 "control-band selftest" "$BAND" --selftest
+expect_exit 0 "guard-deploy matching selftest" "$DEPLOY" --selftest
 
 head "Classifier: decisions and exit codes"
 expect_exit 0 "ordinary work proceeds"        "$GATE" --action "add a loading spinner to the settings page" --profile standard
@@ -117,6 +119,36 @@ head "Test guard: attempts are logged"
 [ -s "$TMP/proj/.claude/tdd-blocks.log" ] && ok "blocked attempts are written to the block log" || bad "block log is empty after denials"
 lines=$(grep -c 'blocked' "$TMP/proj/.claude/tdd-blocks.log" 2>/dev/null || echo 0)
 [ "$lines" -ge 5 ] && ok "$lines attempts recorded" || bad "expected at least 5 logged attempts, found $lines"
+
+head "Deploy gate"
+mkdir -p "$TMP/dep/.claude" "$TMP/dep/scripts"
+cp ./skills/gate/assets/hard-stop.sh "$TMP/dep/scripts/"
+dep_expect() { # want(allow|deny|error) label command
+  local want="$1" label="$2" cmd="$3" out rc got
+  out="$(printf '{"tool_name":"Bash","tool_input":{"command":"%s"}}' "$cmd" \
+        | CLAUDE_PROJECT_DIR="$TMP/dep" bash "$DEPLOY" 2>/dev/null)"; rc=$?
+  if [ "$rc" -eq 2 ]; then got=error
+  elif printf '%s' "$out" | grep -q '"permissionDecision":"deny"'; then got=deny
+  elif [ "$rc" -eq 0 ]; then got=allow
+  else got="unexpected(rc=$rc)"; fi
+  [ "$got" = "$want" ] && ok "$label" || bad "$label: expected $want, got $got"
+}
+dep_expect allow "an ordinary command is not a deploy"            "npm test"
+dep_expect allow "a read command mentioning production"           "grep -r production docs/"
+dep_expect allow "a staging deploy with nothing on the list"      "fly deploy --app api-staging"
+dep_expect deny  "a production deploy with no token"              "fly deploy --app api-prod"
+dep_expect deny  "a deploy the classifier stops"                  "npm run deploy:stripe-webhook"
+dep_expect deny  "a CLI that deploys with no deploy word"         "vercel --prod"
+
+printf 'fly deploy --app api-prod\n' > "$TMP/dep/.claude/deploy-approved"
+dep_expect allow "a production deploy with a matching token"      "fly deploy --app api-prod"
+dep_expect deny  "the same deploy again, token consumed"          "fly deploy --app api-prod"
+printf 'fly deploy --app api-prod\n' > "$TMP/dep/.claude/deploy-approved"
+dep_expect deny  "a token does not cover a different command"     "vercel --prod"
+[ -f "$TMP/dep/.claude/deploy-approved" ] && ok "a non-matching command does not consume the token" \
+  || bad "the token was consumed by a command it did not cover"
+grep -q 'approved' "$TMP/dep/.claude/deploy-approvals.log" 2>/dev/null \
+  && ok "approved deploys are logged" || bad "no approval was logged"
 
 printf '\n'
 if [ "$fails" -eq 0 ]; then printf 'behavior tests: %d passed.\n' "$pass"; exit 0; fi

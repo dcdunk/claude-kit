@@ -8,7 +8,7 @@ description: 'Kick off a new software project. Use WHENEVER something new is sta
   AGENTS.md, DECISIONS.md, hooks, and agents into the repo.'
 license: MIT
 metadata:
-  version: 0.14.0
+  version: 0.15.0
   stage: new-project
 ---
 
@@ -323,35 +323,39 @@ Use `assets/`.
    and `env` keys belong to `/scope`, which wrote them in Phase 7. One writer per key, or the
    two skills quietly overwrite each other, which is the drift Phase 3 exists to prevent.
 
-6. **The `critic` subagent** ships with this plugin and is available as soon as the plugin is
+6. **`REVIEW.md`** at repo root, from `assets/REVIEW.md.tmpl`. What the critic reviews, what
+   blocks, and what it excludes. Start with no exclusions: an exclusion added before anyone
+   has seen the review is a hole nobody has justified yet.
+
+7. **The `critic` subagent** ships with this plugin and is available as soon as the plugin is
    enabled, so nothing needs copying. Copy it into `.claude/agents/critic.md` only if this
    project needs a tuned version of it.
 
-7. **`docs/runbooks/`**, one per owner-only setup track: repo and org setup, cloud connect,
+8. **`docs/runbooks/`**, one per owner-only setup track: repo and org setup, cloud connect,
    compliance agreements, app-store enrollment. Use `runbook.md.tmpl`. These are the
    click-by-click console steps that never live in code. Write them for the tracks this
    project actually has, and skip the folder entirely for a throwaway.
 
-8. **`scripts/control-band.sh`**, from the `ship` skill's `assets/`, if this project has any
+9. **`scripts/control-band.sh`**, from the `ship` skill's `assets/`, if this project has any
    instrumentation to read. Run `scripts/control-band.sh --selftest` once. Skip it for a
    project with no metrics, and say that the monitoring window is therefore watched by hand.
 
-9. **`scripts/hard-stop.sh`**, from the `gate` skill's `assets/`, committed to this repo.
+10. **`scripts/hard-stop.sh`**, from the `gate` skill's `assets/`, committed to this repo.
    Run `scripts/hard-stop.sh --selftest` before the first commit. A classifier that has never
    been run against a case it should catch is an assumption, and this one is called from three
    places, so a broken copy fails quietly in all three.
 
-10. **`.mcp.json`** only if codebase indexing would help. Under a few thousand lines, Grep and
+11. **`.mcp.json`** only if codebase indexing would help. Under a few thousand lines, Grep and
    Glob are faster and cheaper. Say that rather than adding a server by reflex.
 
-11. **`.gitignore`** covering env files, credentials, and the chosen stack's build output.
+12. **`.gitignore`** covering env files, credentials, and the chosen stack's build output.
    Write this *before* the first commit, not after.
 
    **`LICENSE`**, if this project has one, using the name and license recorded in Phase 4.
    Never copy a license file from the kit or from another project without changing the
    copyright line to this project's owner.
 
-12. `git init` if needed. First commit: "scaffold: project decisions and agent config".
+13. `git init` if needed. First commit: "scaffold: project decisions and agent config".
 
 ## Phase 9: Hand off
 

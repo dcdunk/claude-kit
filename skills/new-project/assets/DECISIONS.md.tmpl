@@ -136,6 +136,17 @@ Reviewed on: <date>
 - Each subagent's tools: <named per agent; omitting the list inherits everything>
 - Reviewing agents have no write tools: yes / no
 
+**Autonomy per environment**
+| Environment | Agent may | Credentials it holds | Approval needed for |
+|---|---|---|---|
+| Development | <everything in the allow-list> | <dev only> | <nothing> |
+| Staging | <deploy freely, synthetic data only> | <staging only, never production> | <nothing> |
+| Production | <read and diagnose> | <read-only unless an operation is named below> | <deploy, migration, anything on the hard-stop list> |
+
+- Production write access, if any, and the exact operation that needs it: <...>
+- Production approval token path: `.claude/deploy-approved`, single use, consumed on the deploy
+- Staging holds synthetic data only: yes / no <"no" means there are two production environments>
+
 **Enforced vs written down**
 | Decision | Enforced by | Or: written down only, accepted because |
 |---|---|---|

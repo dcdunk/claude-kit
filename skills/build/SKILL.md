@@ -4,7 +4,7 @@ description: Execute exactly one slice from PLAN.md, then hand the diff to an ad
   before declaring it done. Use when implementing planned work. Not for exploration or debugging.
 license: MIT
 metadata:
-  version: 0.14.0
+  version: 0.15.0
   stage: build
 ---
 
@@ -87,6 +87,11 @@ This is not optional and it is not a formality.
    - Fix it.
    - Say why it's wrong, specifically.
    - Log it in `PLAN.md` as accepted debt with a reason.
+
+   Which of those is permitted depends on the finding's severity in `REVIEW.md`. A blocking
+   finding takes the first two only: accepted debt is not an option for wrong behavior, a
+   security hole, or a written project rule that was broken. An advisory finding takes any
+   of the three.
 
    "Noted" is not one of the three. Neither is silence.
 4. If the critic found something real, fix it and run the critic again on the new diff.
