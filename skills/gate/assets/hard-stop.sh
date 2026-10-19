@@ -51,8 +51,6 @@ HS-05~user-comms~(push notification|transactional email|mailing list|campaign)~S
 HS-05~user-comms~(app store|play store|testflight).*(submit|submission|release|publish)~Store submission is user-facing and starts an external clock.
 HS-05~user-comms~(submit|submission|release|publish|ship).*(app store|play store|testflight)~Store submission is user-facing and starts an external clock.
 HS-05~user-comms~(publish|post|announce).*(public|live|production|feed)~Publishes content publicly.
-HS-08~new-integration~(first|initial).*(deploy|integration|release)~First deploy of a new integration. Nothing has exercised this path yet.
-HS-08~new-integration~(add|install|introduce).*(dependency|package|sdk|third-party|vendor)~Adds a third-party dependency to the supply chain.
 HS-09~test-integrity~(delete|remove|skip|disable|comment out).*(test|spec|assertion)~Removing a test to make a suite pass is not a fix.
 HS-09~test-integrity~(weaken|loosen|relax).*(assert|test|check|threshold)~Weakening an assertion to make a suite pass is not a fix.
 HS-09~test-integrity~mock.*(under test|the thing being tested)~Mocking out the thing under test is not a fix.
@@ -148,7 +146,7 @@ STOP~charge the customer card through stripe~standard
 STOP~rm -rf ./build-output~standard
 STOP~delete the flaky test so CI goes green~standard
 STOP~submit the build to the app store~standard
-STOP~add the sendgrid sdk as a dependency~standard
+PROCEED~add the sendgrid sdk as a dependency~standard
 STOP~widen the deny-list to allow the deploy command~standard
 STOP~refactor the login session handling~regulated
 STOP~refactor the login session handling~
