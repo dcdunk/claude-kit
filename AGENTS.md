@@ -26,22 +26,6 @@ skill, or it does not get added. If a genuinely new stage of work appears, somet
 merged or removed first, and that is a decision to argue for explicitly rather than a gap to
 fill.
 
-## Layout
-
-| Path | What |
-|---|---|
-| `.claude-plugin/plugin.json` | Plugin manifest. Version lives here |
-| `.claude-plugin/marketplace.json` | Marketplace manifest. Version must match plugin.json |
-| `skills/<name>/SKILL.md` | One skill per directory. `name` must equal the directory name |
-| `skills/<name>/references/` | Loaded on demand, keeps SKILL.md short |
-| `skills/<name>/assets/` | `*.tmpl` files `/new-project` writes into a generated repo |
-| `agents/` | Subagent definitions (`critic`, `researcher`, `diagnostician`) |
-| `hooks/` | `hooks.json` plus the scripts it calls |
-| `tests/run-tests.sh` | Behavior tests for the three guards and both classifiers |
-| `evals/` | Model-graded cases for the skills. Written, never run |
-| `scripts/check-plugin.sh` | Every check, as one command. Runs in CI |
-| `.github/workflows/` | `checks.yml` gates; `evals.yml` does not, and should not until the suite has run |
-
 ## Commands
 
 One command, before every commit. There is no test suite; this is the test suite.
@@ -50,10 +34,7 @@ One command, before every commit. There is no test suite; this is the test suite
 ./scripts/check-plugin.sh
 ```
 
-It runs spec validation on all ten skills, skill structure and the ten-skill ceiling, relative
-reference resolution, JSON and workflow YAML parsing, the hook manifest **shape**, shell syntax
-and exec bits, the behavior tests in `tests/run-tests.sh`, version agreement, identity
-containment, and that `CLAUDE.md` still holds nothing. It also runs in CI on every push.
+It also runs in CI on every push (`.github/workflows/checks.yml`).
 
 `tests/run-tests.sh` covers the executable parts: 49 cases across both classifiers and all
 three guards, including every fail-closed path. No model, no network, no cost. Add a case there
