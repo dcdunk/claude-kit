@@ -36,7 +36,7 @@ One command, before every commit. There is no test suite; this is the test suite
 
 It also runs in CI on every push (`.github/workflows/checks.yml`).
 
-`tests/run-tests.sh` covers the executable parts: 49 cases across both classifiers and all
+`tests/run-tests.sh` covers the executable parts: 56 cases across both classifiers and all
 three guards, including every fail-closed path. No model, no network, no cost. Add a case there
 whenever a guard gains behavior.
 

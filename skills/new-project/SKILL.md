@@ -8,7 +8,7 @@ description: 'Kick off a new software project. Use WHENEVER something new is sta
   AGENTS.md, DECISIONS.md, hooks, and agents into the repo.'
 license: MIT
 metadata:
-  version: 0.15.0
+  version: 0.15.1
   stage: new-project
 ---
 

@@ -131,10 +131,11 @@ fi
 
 payload="$(cat)"
 [ -n "$payload" ] || exit 0
-command -v python3 >/dev/null 2>&1 || hard_error "python3 is not on PATH, so the command cannot be read"
+. "${BASH_SOURCE[0]%/*}/find-python.sh" || hard_error "find-python.sh is missing from the hooks directory"
+find_python || hard_error "no working Python 3 was found, so the command cannot be read"
 
 read -r tool cmd <<EOF
-$(printf '%s' "$payload" | python3 -c '
+$(printf '%s' "$payload" | hook_python -c '
 import json,sys
 try: d=json.load(sys.stdin)
 except Exception: sys.exit(3)

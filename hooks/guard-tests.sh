@@ -115,9 +115,10 @@ fi
 payload="$(cat)"
 [ -n "$payload" ] || hard_error "no hook payload arrived on stdin"
 
-command -v python3 >/dev/null 2>&1 || hard_error "python3 is not on PATH, so the payload cannot be read"
+. "${BASH_SOURCE[0]%/*}/find-python.sh" || hard_error "find-python.sh is missing from the hooks directory"
+find_python || hard_error "no working Python 3 was found, so the payload cannot be read"
 
-parsed="$(printf '%s' "$payload" | python3 -c '
+parsed="$(printf '%s' "$payload" | hook_python -c '
 import json,sys
 try:
     d = json.load(sys.stdin)
@@ -131,6 +132,7 @@ print((ti.get("command","") or "").replace("\n"," "))
 
 tool="$(printf '%s' "$parsed" | sed -n '1p')"
 path="$(printf '%s' "$parsed" | sed -n '2p')"
+path="${path//\\//}"   # Windows paths arrive with backslashes; every pattern here uses /
 cmd="$(printf '%s' "$parsed" | sed -n '3p')"
 
 case "$tool" in

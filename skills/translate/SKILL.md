@@ -8,7 +8,7 @@ description: 'Turn a hard-stop escalation, a critic report, a retro summary, or 
   Not for writing user-facing product copy or documentation.'
 license: MIT
 metadata:
-  version: 0.15.0
+  version: 0.15.1
   stage: translate
 ---
 

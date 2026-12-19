@@ -15,6 +15,7 @@ GATE="./skills/gate/assets/hard-stop.sh"
 BAND="./skills/ship/assets/control-band.sh"
 GUARD="./hooks/guard-tests.sh"
 DEPLOY="./hooks/guard-deploy.sh"
+BASHGUARD="./hooks/guard-bash.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -100,6 +101,7 @@ hook_expect allow "editing the source file is allowed"            "$EDIT_SRC" en
 hook_expect deny  "shell sed against a test file is denied"       '{"tool_name":"Bash","tool_input":{"command":"sed -i \"\" s/toBe/toBeDefined/ src/notes/notes.test.ts"}}' env
 hook_expect deny  "removing the mode flag is denied"              '{"tool_name":"Bash","tool_input":{"command":"rm .claude/tdd-implementing"}}' env
 hook_expect deny  "writing to the block log is denied"            '{"tool_name":"Write","tool_input":{"file_path":".claude/tdd-blocks.log","content":""}}' env
+hook_expect deny  "a Windows path to a test file is denied"      '{"tool_name":"Edit","tool_input":{"file_path":"C:\\\\repo\\\\tests\\\\api.py"}}' env
 hook_expect allow "running the tests is allowed"                  '{"tool_name":"Bash","tool_input":{"command":"npm test"}}' env
 hook_expect deny  "an edit with no file path is denied"           '{"tool_name":"Edit","tool_input":{}}' env
 
@@ -109,10 +111,13 @@ hook_expect error "a malformed payload is an error, not a pass"   'not json at a
 # remove bash too and prove nothing but that env could not start the script.
 mkdir -p "$TMP/nopython"
 for b in bash cat date grep sed mkdir awk tr wc; do
-  src="$(command -v "$b" 2>/dev/null)" && ln -sf "$src" "$TMP/nopython/$b"
+  # Wrappers, not symlinks: Git Bash copies on ln -s, and a copied exe cannot find its DLLs.
+  src="$(command -v "$b" 2>/dev/null)" || continue
+  printf '#!%s\nexec "%s" "$@"\n' "$(command -v bash)" "$src" > "$TMP/nopython/$b"
+  chmod +x "$TMP/nopython/$b"
 done
 # Exit 1 would let the tool call through. Anything that cannot run must exit 2.
-printf '%s' "$EDIT_SRC" | env -i PATH="$TMP/nopython" CLAUDE_PROJECT_DIR="$TMP/proj" "$TMP/nopython/bash" "$GUARD" >/dev/null 2>&1
+printf '%s' "$EDIT_SRC" | env -i PATH="$TMP/nopython" CLAUDE_PROJECT_DIR="$TMP/proj" "$(command -v bash)" "$GUARD" >/dev/null 2>&1
 [ $? -eq 2 ] && ok "no interpreter on PATH exits 2 rather than 1" || bad "missing interpreter did not exit 2, so the guard fails open"
 
 head "Test guard: attempts are logged"
@@ -149,6 +154,35 @@ dep_expect deny  "a token does not cover a different command"     "vercel --prod
   || bad "the token was consumed by a command it did not cover"
 grep -q 'approved' "$TMP/dep/.claude/deploy-approvals.log" 2>/dev/null \
   && ok "approved deploys are logged" || bad "no approval was logged"
+
+head "Bash guard, and a python3 that is on PATH but does not run"
+# Windows puts a python3 placeholder on PATH that only prints a Store advert and fails.
+mkdir -p "$TMP/stub" "$TMP/stubonly"
+printf '#!/bin/sh\necho "Python was not found" >&2\nexit 49\n' > "$TMP/stubonly/python3"
+cp "$TMP/stubonly/python3" "$TMP/stubonly/python"; cp "$TMP/stubonly/python3" "$TMP/stubonly/py"
+cp "$TMP/stubonly/python3" "$TMP/stub/python3"
+real=""
+for c in python3 python; do
+  "$c" -c 'import sys; sys.exit(sys.version_info[0] != 3)' >/dev/null 2>&1 && { real="$(command -v "$c")"; break; }
+done
+printf '#!/bin/sh\nexec "%s" "$@"\n' "$real" > "$TMP/stub/python"
+chmod +x "$TMP/stub/"* "$TMP/stubonly/"*
+py_expect() { # want(allow|deny|error) label guard pathdir command
+  local want="$1" label="$2" guard="$3" dir="$4" cmd="$5" out rc got
+  out="$(printf '{"tool_name":"Bash","tool_input":{"command":"%s"}}' "$cmd" \
+        | PATH="$dir:$PATH" CLAUDE_PROJECT_DIR="$TMP/py" bash "$guard" 2>/dev/null)"; rc=$?
+  if [ "$rc" -eq 2 ]; then got=error
+  elif printf '%s' "$out" | grep -q '"hookEventName":"PreToolUse","permissionDecision":"deny"'; then got=deny
+  elif [ "$rc" -eq 0 ] && [ -z "$out" ]; then got=allow
+  else got="unexpected(rc=$rc)"; fi
+  [ "$got" = "$want" ] && ok "$label" || bad "$label: expected $want, got $got"
+}
+py_expect allow "bash guard allows an ordinary command"           "$BASHGUARD" "$TMP/stub" "npm test"
+py_expect deny  "bash guard denies a hard reset"                  "$BASHGUARD" "$TMP/stub" "git reset --hard"
+py_expect allow "deploy guard falls back past the placeholder"    "$DEPLOY"    "$TMP/stub" "npm test"
+py_expect deny  "deploy guard still denies past the placeholder"  "$DEPLOY"    "$TMP/stub" "vercel --prod"
+py_expect error "bash guard blocks when only placeholders exist"  "$BASHGUARD" "$TMP/stubonly" "npm test"
+py_expect error "deploy guard blocks when only placeholders exist" "$DEPLOY"   "$TMP/stubonly" "npm test"
 
 printf '\n'
 if [ "$fails" -eq 0 ]; then printf 'behavior tests: %d passed.\n' "$pass"; exit 0; fi

@@ -3,11 +3,22 @@
 # Deliberately narrow: a guard that fires on safe commands gets disabled within a week.
 set -uo pipefail
 
+hard_error() {
+  # Exit 2 is the only exit code that blocks.
+  printf 'guard-bash.sh could not run: %s\n' "$1" >&2
+  printf 'A command that cannot be checked is treated as a block.\n' >&2
+  exit 2
+}
+
 payload="$(cat)"
-cmd="$(printf '%s' "$payload" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("tool_input",{}).get("command",""))' 2>/dev/null || true)"
+[ -n "$payload" ] || exit 0
+. "${BASH_SOURCE[0]%/*}/find-python.sh" || hard_error "find-python.sh is missing from the hooks directory"
+find_python || hard_error "no working Python 3 was found, so the command cannot be read"
+cmd="$(printf '%s' "$payload" | hook_python -c 'import json,sys; print((json.load(sys.stdin).get("tool_input") or {}).get("command","") or "")' 2>/dev/null)" \
+  || hard_error "the hook payload was not valid JSON"
 
 deny() {
-  printf '{"hookSpecificOutput":{"permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$1"
+  printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$1"
   exit 0
 }
 

@@ -4,7 +4,7 @@ description: Execute exactly one slice from PLAN.md, then hand the diff to an ad
   before declaring it done. Use when implementing planned work. Not for exploration or debugging.
 license: MIT
 metadata:
-  version: 0.15.0
+  version: 0.15.1
   stage: build
 ---
 
