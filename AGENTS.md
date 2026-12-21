@@ -85,25 +85,19 @@ enforce. They are not style calls and should not be relitigated in a session.
     `skills/gate/assets/hard-stop.sh` is additive only: projects add rules, nothing subtracts
     one. Changing that block is a control change, and `--selftest` must pass after any edit.
 
-13. **A control that routes must over-match, and one that fires must under-match.**
-    `guard-deploy.sh` routes broadly because a false match costs a subprocess and a miss costs
-    an unauthorized production deploy. `guard-tests.sh` matches narrowly and lets a project
-    replace its patterns, because a guard that fires on safe edits gets switched off. Getting
-    these backwards produces a control nobody trusts or one nobody notices.
-
-14. **`hooks/hooks.json` nests event names under a top-level `hooks` key.** Event names at
+13. **`hooks/hooks.json` nests event names under a top-level `hooks` key.** Event names at
     the top level are valid JSON and fail to load, with `expected record, received undefined
     at path ["hooks"]`. `check-plugin.sh` asserts the shape, because parsing and loading are
     different claims. Quote the plugin root, `"${CLAUDE_PLUGIN_ROOT}"/hooks/...`, so an install
     path containing a space still resolves.
 
-15. **A hook that cannot run blocks, rather than passing.** Only exit code 2 blocks a tool
+14. **A hook that cannot run blocks, rather than passing.** Only exit code 2 blocks a tool
     call; exit 1 lets it through. Any error path in a guard that exits non-2 fails open, which
     is the single failure this kit spends most of its length arguing against. `guard-tests.sh`
     checks its mode flag before it parses anything, so the strict-failure behavior applies only
     while a slice is being implemented.
 
-16. **The `critic` and `diagnostician` subagents have no write tools.** Both carry
+15. **The `critic` and `diagnostician` subagents have no write tools.** Both carry
     `tools: Read, Grep, Glob, Bash` and `disallowedTools: Write, Edit, NotebookEdit`. An agent
     that can fix what it finds has an incentive to find less, and an agent that can act on its
     own hypothesis acts on it before the hypothesis is good.
