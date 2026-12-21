@@ -115,20 +115,10 @@ reported as controls are controls.
 
 ## Deploy gate and environment tiers
 
-- [ ] **`guard-deploy.sh --selftest` passes.** Its routing decides which commands are checked
-      at all, and a command it does not recognize is a deploy nobody authorized.
-- [ ] **This project's deploy commands are recognized.** Run the real deploy command through
-      the selftest's matcher, or add it to `.claude/deploy-commands`. Some CLIs deploy with no
-      deploy word in the command, so this cannot be assumed from reading the list.
-- [ ] **`.claude/deploy-approved` is not committed and is not present between deploys.** It is
-      a single-use token. One left lying around is a standing approval nobody granted.
-- [ ] **`.gitignore` covers the approval token and the approval log.**
 - [ ] **Staging and production use different credentials.** One credential across both means
       the tier boundary is a naming convention.
 - [ ] **Production credentials are read-only, or the operation that needs write is named.**
       "Deploys need it" is not the name of an operation.
-- [ ] **`.claude/deploy-approvals.log` has been read.** Every line is a production deploy
-      somebody authorized. If a line surprises you, that is the finding.
 
 ## Control bands
 

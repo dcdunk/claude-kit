@@ -183,11 +183,6 @@ Three rules that make the tiers real rather than aspirational:
 - **Regulated projects: staging holds synthetic data only.** If staging has real records in
   it, there are two production environments and one of them has weaker controls.
 
-The production tier is enforced by `hooks/guard-deploy.sh`, which ships with this plugin. It
-routes deploy-shaped commands through the hard-stop classifier and denies anything aimed at
-production without a token containing that exact command. The token is consumed on use, so an
-approval cannot be left switched on, which is the failure mode of every standing exception.
-
 ## 7. Subagent fan-out cap
 
 Two rules, both aimed at the same failure: one bad instruction multiplying across parallel
