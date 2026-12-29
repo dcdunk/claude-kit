@@ -36,8 +36,8 @@ One command, before every commit. There is no test suite; this is the test suite
 
 It also runs in CI on every push (`.github/workflows/checks.yml`).
 
-`tests/run-tests.sh` covers the executable parts: 56 cases across both classifiers and all
-three guards, including every fail-closed path. No model, no network, no cost. Add a case there
+`tests/run-tests.sh` covers the executable parts: 47 cases across both classifiers, both
+guards, and the rules-freshness warning, including every fail-closed path. No model, no network, no cost. Add a case there
 whenever a guard gains behavior.
 
 `evals/` holds model-graded cases for the skills themselves. **They have never been run**:
