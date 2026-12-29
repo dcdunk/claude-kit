@@ -149,6 +149,36 @@ py_expect allow "bash guard allows an ordinary command"           "$BASHGUARD" "
 py_expect deny  "bash guard denies a hard reset"                  "$BASHGUARD" "$TMP/stub" "git reset --hard"
 py_expect error "bash guard blocks when only placeholders exist"  "$BASHGUARD" "$TMP/stubonly" "npm test"
 
+head "Rules freshness: warns on changed rules, stays quiet otherwise"
+FRESH="$PWD/skills/new-project/assets/rules-freshness.sh"
+tgit() { git -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false "$@" >/dev/null 2>&1; }
+R="$TMP/fresh"; mkdir -p "$R"
+tgit init --bare "$R/origin.git"
+tgit init "$R/a"; tgit -C "$R/a" checkout -b trunk
+echo one > "$R/a/AGENTS.md"; echo one > "$R/a/app.txt"
+tgit -C "$R/a" add -A; tgit -C "$R/a" commit -m one
+tgit -C "$R/a" remote add origin "$R/origin.git"; tgit -C "$R/a" push origin trunk
+tgit clone -b trunk "$R/origin.git" "$R/b"
+# fresh_expect <silent|text to find> <label> <base branch>
+fresh_expect() {
+  local out rc; out="$(CLAUDE_PROJECT_DIR="$R/b" "$FRESH" "$3" 2>&1)"; rc=$?
+  if [ "$rc" -ne 0 ]; then bad "$2: exited $rc, and it must never break a session"
+  elif [ "$1" = silent ]; then [ -z "$out" ] && ok "$2" || bad "$2: expected silence, got: $out"
+  else printf '%s' "$out" | grep -qF -- "$1" && ok "$2" || bad "$2: no \"$1\" in: $out"; fi
+}
+fresh_expect silent "current rules say nothing" trunk
+echo two > "$R/a/app.txt"; tgit -C "$R/a" commit -am two; tgit -C "$R/a" push origin trunk
+fresh_expect silent "being behind on ordinary files says nothing" trunk
+mkdir -p "$R/a/web"; echo two > "$R/a/web/AGENTS.md"
+tgit -C "$R/a" add -A; tgit -C "$R/a" commit -m three; tgit -C "$R/a" push origin trunk
+fresh_expect "web/AGENTS.md" "a changed rules file is named, in a subfolder too" trunk
+echo mine > "$R/b/AGENTS.md"; tgit -C "$R/b" pull --no-rebase origin trunk; tgit -C "$R/b" commit -am mine
+fresh_expect silent "this branch's own rule edits are not called out of date" trunk
+fresh_expect "Could not check" "a base branch that does not exist is reported" no-such-branch
+echo four > "$R/a/AGENTS.md"; tgit -C "$R/a" commit -am four; tgit -C "$R/a" push origin trunk
+tgit -C "$R/b" fetch origin; mv "$R/origin.git" "$R/gone.git"
+fresh_expect "could not be reached" "an unreachable remote still warns from the last fetch" trunk
+
 printf '\n'
 if [ "$fails" -eq 0 ]; then printf 'behavior tests: %d passed.\n' "$pass"; exit 0; fi
 printf 'behavior tests: %d passed, %d FAILED.\n' "$pass" "$fails"; exit 1

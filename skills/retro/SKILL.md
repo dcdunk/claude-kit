@@ -5,7 +5,7 @@ description: End-of-session review that turns friction into permanent improvemen
   something you've explained before.
 license: MIT
 metadata:
-  version: 0.15.1
+  version: 0.17.0
   stage: retro
 ---
 
@@ -61,6 +61,40 @@ That last row matters. The failure mode of retro skills is that everything becom
 permanent rule, and after ten sessions the kit is bloated with rules that fired once.
 Be willing to write "not worth encoding" and move on.
 
+## When a rule changes, find its old copies
+
+A changed rule with an old copy left behind is worse than no change: some sessions read one and
+some read the other, and it looks like the agent being inconsistent. So whenever this session
+added, changed, or dropped a rule, search for every other place that states it. Search for the
+subject, not the exact wording, because copies drift.
+
+- the rest of `AGENTS.md`, then `CLAUDE.md`, `REVIEW.md`, and `docs/`
+- `.claude/`, including the uncommitted `settings.local.json`
+- agent memories for this project, wherever this runtime keeps them
+- the prompts of scheduled tasks that work on this project
+- the user-level config, such as `~/.claude/CLAUDE.md`, and any skill that covers the same job
+- other checkouts and worktrees of this repo (`git worktree list`)
+
+Open each hit before saying what it contains. Then:
+
+- **In this repo:** replace the old copy with the new rule, or with a pointer to `AGENTS.md`.
+  In `DECISIONS.md`, strike the old entry through and point to the new one.
+- **Outside this repo:** list what you found and what you would change, and get the owner's yes
+  before editing or deleting. Memories, scheduled tasks, and user-level config affect work this
+  session cannot see.
+- **In another checkout:** report it as out of date. Never switch its branch or touch its
+  uncommitted work.
+- **A place you could not reach:** say so. Unsearched is not the same as clean.
+
+## The regular drift check
+
+Rules also drift when nobody changes them on purpose. Read the date under **Rule drift check** in
+this project's `DECISIONS.md`. If it is missing or more than a month old, do the check now, even
+if this session changed no rules: take each rule in `AGENTS.md` that says what an agent must or
+must not do, and look for anything in the places above that contradicts it. Also confirm the
+working agreement still matches what the repo host enforces. Then update the date and record what
+you found, including "nothing".
+
 ## What retro may never change
 
 This skill edits the system that constrains the agent, which makes it the most direct route a
@@ -95,7 +129,7 @@ fix is to make it more prominent or more concrete, not to say it twice.
 
 ## Report
 
-List what changed, in the project and in the kit, and what you deliberately chose not to
-encode. Run it through `/translate` before it reaches the owner: a retro is read by the person
+List what changed, in the project and in the kit, which old copies of a rule you found and where,
+when the last drift check ran, and what you deliberately chose not to encode. Run it through `/translate` before it reaches the owner: a retro is read by the person
 paying for the time, and "what this stops happening again" is the part they can evaluate.
 Commit the kit changes.

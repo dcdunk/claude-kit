@@ -8,7 +8,7 @@ description: 'Kick off a new software project. Use WHENEVER something new is sta
   AGENTS.md, DECISIONS.md, hooks, and agents into the repo.'
 license: MIT
 metadata:
-  version: 0.15.1
+  version: 0.17.0
   stage: new-project
 ---
 
@@ -204,10 +204,27 @@ Stand up a persistent path from code to a running environment, before the first 
 - **Environments.** At minimum a dev setup and a persistent staging that deploys
   automatically. Add production with an explicit gated promotion. For a solo weekend project,
   one environment is a legitimate answer; say so rather than cargo-culting three.
-- **Promotion model.** How does a change move staging to prod, and what is the gate: branch
-  protection with required review, an environment approval, a manual release step?
-- **Verify the gate actually gates.** Try to push an unreviewed change through it. A gate that
-  only looks like a gate is the trap this phase exists to prevent.
+- **Working agreement.** Two questions, asked outright, because every session that has to guess
+  will guess differently:
+  1. **Which branch does work go to?** The base for every pull request, and whether anything may
+     be pushed to it directly.
+  2. **Who merges?** The agent once the checks pass, or a person. Ask separately for the branch
+     that deploys to production if it is a different one.
+
+  If the user's own user-level config already answers these, say what it says and confirm it
+  rather than asking cold. Write the answers into `AGENTS.md` under Working agreement, since
+  every session needs them.
+- **Promotion model.** How does a change move staging to prod, and what is the gate: required
+  checks, a required review, an environment approval, a manual release step?
+- **Require the checks on the main branch.** Running CI does not stop anything. Mark its jobs as
+  required status checks on the branch work merges into, and on the production branch, and apply
+  the rule to administrators too, or the owner's own token walks past it. Add a required review
+  only when there is a second person to give one: nobody can approve their own pull request, so
+  on a solo project it blocks every merge or gets switched off. If the plan tier does not offer
+  required checks, record that the gate is written down and not enforced.
+- **Verify the gate actually gates.** Open a pull request with a check that fails on purpose and
+  confirm it cannot be merged, then try a direct push. A gate that only looks like a gate is the
+  trap this phase exists to prevent.
 - **Per-environment config.** Separate credentials, data stores, and secrets per environment.
   If the app bundles config at build time, each environment needs its own build.
 - **Regulated projects: staging never holds real regulated data.** Synthetic only.
@@ -295,7 +312,8 @@ first commit.
 Use `assets/`.
 
 1. **`AGENTS.md`** at repo root, from `assets/AGENTS.md.tmpl`. Stack, run and test commands,
-   the source-of-truth table compressed to rows that exist, conventions, non-goals. Under 150
+   the working agreement from Phase 6, the source-of-truth table compressed to rows that exist,
+   conventions, non-goals. Keep the template's line saying project rules live here. Under 150
    lines. This loads on every turn, so every line costs tokens for the life of the project.
    Cut anything not load-bearing.
 
@@ -322,6 +340,29 @@ Use `assets/`.
    This skill owns the `hooks` key of that file and nothing else. The `permissions`, `sandbox`,
    and `env` keys belong to `/scope`, which wrote them in Phase 7. One writer per key, or the
    two skills quietly overwrite each other, which is the drift Phase 3 exists to prevent.
+
+   **Optional: the out-of-date rules warning.** Ask whether several sessions will work on this
+   project at once, in separate folders or worktrees. If not, skip it. If so, copy
+   `assets/rules-freshness.sh` to `scripts/rules-freshness.sh`, keep it executable, and add this
+   next to the other events under `hooks`, with the base branch from the working agreement:
+
+   ```json
+   "SessionStart": [
+     {
+       "hooks": [
+         {
+           "type": "command",
+           "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/rules-freshness.sh <BASE_BRANCH>",
+           "timeout": 30
+         }
+       ]
+     }
+   ]
+   ```
+
+   A session loads its rules from the folder it opens in, so a folder nobody updated keeps
+   handing out old ones. This tells the session to read the current rules instead. It needs a
+   remote, so wire it up after the first push and run it once by hand.
 
 6. **`REVIEW.md`** at repo root, from `assets/REVIEW.md.tmpl`. What the critic reviews, what
    blocks, and what it excludes. Start with no exclusions: an exclusion added before anyone
@@ -360,7 +401,7 @@ Use `assets/`.
 ## Phase 9: Hand off
 
 Print: the stack, the decisions marked effectively permanent, the long poles now in flight
-with owners, whether the promotion gate was verified, what the agent is scoped to touch and
+with owners, the working agreement, whether the promotion gate was verified, what the agent is scoped to touch and
 which of those limits are actually enforced rather than written down, whether the hard-stop
 classifier is installed and its selftest passed, the result of the config audit including
 anything accepted rather than fixed, and the single next command (`/spec`).

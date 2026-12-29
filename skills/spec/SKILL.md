@@ -5,7 +5,7 @@ description: Turn a rough project idea into a falsifiable spec with explicit non
   requirements have gotten fuzzy.
 license: MIT
 metadata:
-  version: 0.15.1
+  version: 0.17.0
   stage: spec
 ---
 

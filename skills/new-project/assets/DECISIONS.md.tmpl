@@ -48,7 +48,8 @@ rather than deleted, so the reasoning trail survives.
 - Repo: <...>
 - Environments: <dev / staging / prod, or fewer with a reason>
 - Path to production: <...>
-- Promotion gate: <branch protection / environment approval / manual release>
+- Promotion gate: <required checks / required review / environment approval / manual release>
+- Required checks on the main branch: <job names, applied to administrators: yes / no, or "not available on this plan, so written down only">
 - **Gate verified to actually block:** yes / no, on <date>, by <how you tested it>
 - Per-environment config and secrets: <where they live, how they differ>
 - CI: <provider, which jobs, cost notes if any runners bill at a premium>
@@ -93,6 +94,10 @@ spot-checks them. Changing one is a decision, logged below, not a quiet exceptio
 **Dependencies**
 - Lockfile committed: yes / no
 - On a reported vulnerability: <honest answer, even if it is "I check when I remember">
+
+**Rule drift check** (`/retro` runs it when the last one is over a month old)
+- Last run: <date of kickoff>
+- Old copies found, and what happened to them: <none yet>
 
 **Config audit** (the checklist `/new-project` runs at kickoff)
 - Last run: <date>
