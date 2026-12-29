@@ -175,6 +175,15 @@ fresh_expect "web/AGENTS.md" "a changed rules file is named, in a subfolder too"
 echo mine > "$R/b/AGENTS.md"; tgit -C "$R/b" pull --no-rebase origin trunk; tgit -C "$R/b" commit -am mine
 fresh_expect silent "this branch's own rule edits are not called out of date" trunk
 fresh_expect "Could not check" "a base branch that does not exist is reported" no-such-branch
+echo squashed > "$R/a/AGENTS.md"; echo squashed > "$R/b/AGENTS.md"
+tgit -C "$R/a" commit -am squash; tgit -C "$R/a" push origin trunk; tgit -C "$R/b" commit -am same
+fresh_expect silent "a branch whose rule change was squash-merged is not out of date" trunk
+# A git that fails its first fetch and then works, which is what losing the lock race looks like.
+mkdir -p "$TMP/flaky"
+printf '#!/bin/sh\ncase " $* " in *" fetch "*) [ -e "%s" ] || { : > "%s"; exit 1; };; esac\nexec "%s" "$@"\n' \
+  "$TMP/flaky/failed" "$TMP/flaky/failed" "$(command -v git)" > "$TMP/flaky/git"; chmod +x "$TMP/flaky/git"
+PATH="$TMP/flaky:$PATH" fresh_expect silent "losing the fetch race once is not called unreachable" trunk
+[ -e "$TMP/flaky/failed" ] && ok "and the failed first fetch really happened" || bad "the flaky fetch was never exercised"
 echo four > "$R/a/AGENTS.md"; tgit -C "$R/a" commit -am four; tgit -C "$R/a" push origin trunk
 tgit -C "$R/b" fetch origin; mv "$R/origin.git" "$R/gone.git"
 fresh_expect "could not be reached" "an unreachable remote still warns from the last fetch" trunk

@@ -212,7 +212,9 @@ Stand up a persistent path from code to a running environment, before the first 
      that deploys to production if it is a different one.
 
   If the user's own user-level config already answers these, say what it says and confirm it
-  rather than asking cold. Write the answers into `AGENTS.md` under Working agreement, since
+  rather than asking cold. If merging to a branch deploys production, say so in the question: that
+  merge is a production deploy, and the answer also goes in the Production row `/scope` writes in
+  Phase 7, so the two cannot disagree. Write the answers into `AGENTS.md` under Working agreement, since
   every session needs them.
 - **Promotion model.** How does a change move staging to prod, and what is the gate: required
   checks, a required review, an environment approval, a manual release step?
@@ -221,9 +223,11 @@ Stand up a persistent path from code to a running environment, before the first 
   the rule to administrators too, or the owner's own token walks past it. Add a required review
   only when there is a second person to give one: nobody can approve their own pull request, so
   on a solo project it blocks every merge or gets switched off. If the plan tier does not offer
-  required checks, record that the gate is written down and not enforced.
+  required checks, record that the gate is written down and not enforced. Never path-filter a
+  whole workflow that holds a required check: skipped that way, it stays pending and blocks the
+  merge. Skip the costly job inside the workflow instead.
 - **Verify the gate actually gates.** Open a pull request with a check that fails on purpose and
-  confirm it cannot be merged, then try a direct push. A gate that only looks like a gate is the
+  confirm it cannot be merged, then try a direct push if the agreement bans them. A gate that only looks like a gate is the
   trap this phase exists to prevent.
 - **Per-environment config.** Separate credentials, data stores, and secrets per environment.
   If the app bundles config at build time, each environment needs its own build.
@@ -232,6 +236,9 @@ Stand up a persistent path from code to a running environment, before the first 
   expensive runners; on most providers macOS and GPU runners bill at a multiple of Linux, so
   this bites hardest on mobile and ML projects. Path-filter or gate the costly jobs so CI
   doesn't blow a budget or get switched off at the worst moment.
+
+Decide all of this now. The settings that need a branch to exist are applied in Phase 8, right
+after the first push.
 
 ## Phase 7: Guardrails
 
@@ -361,8 +368,8 @@ Use `assets/`.
    ```
 
    A session loads its rules from the folder it opens in, so a folder nobody updated keeps
-   handing out old ones. This tells the session to read the current rules instead. It needs a
-   remote, so wire it up after the first push and run it once by hand.
+   handing out old ones. This tells the session to read the current rules instead. Add
+   it now: until the first push it prints one line saying it could not check, which is harmless.
 
 6. **`REVIEW.md`** at repo root, from `assets/REVIEW.md.tmpl`. What the critic reviews, what
    blocks, and what it excludes. Start with no exclusions: an exclusion added before anyone
@@ -397,6 +404,12 @@ Use `assets/`.
    copyright line to this project's owner.
 
 13. `git init` if needed. First commit: "scaffold: project decisions and agent config".
+
+14. **Push, then switch the gate on.** In this order, because each step needs the one before:
+    push the scaffold (the one direct push the working agreement allows), let CI run once, require its checks on the main branch, and verify the gate
+    as Phase 6 describes. Run `scripts/rules-freshness.sh <BASE_BRANCH>` once if this project uses
+    it; it should print nothing. Record the results in `DECISIONS.md`. If there is no remote yet,
+    say in the handoff that the gate is not on, and put it in Slice 0 with an owner and a date.
 
 ## Phase 9: Hand off
 

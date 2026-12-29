@@ -170,7 +170,7 @@ environment is a legitimate answer for a weekend project; say so rather than inv
 |---|---|---|
 | Development | Everything in the allow-list, including deploying, with no approval | The scope rules above, and nothing else needed |
 | Staging | The same, plus deploys, still with no approval, against synthetic data only | Separate credentials from production, so a mistake cannot reach real records |
-| Production | Read and diagnose. Deploys and migrations need an approval that names the specific action | The deploy hook, which denies a production deploy without a matching single-use token |
+| Production | Read and diagnose. Deploys and migrations need an approval that names the specific action, unless the owner decided otherwise in the working agreement in `AGENTS.md` | The host's own approval step, if it has one. Otherwise this row is written down and not enforced: say so |
 
 Three rules that make the tiers real rather than aspirational:
 

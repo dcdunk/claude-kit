@@ -106,6 +106,8 @@ Session: <what got done, one line>
 Changed in the project: <edits made, in plain terms>
 Changed in the kit: <rules added, and what each one prevents happening again>
 Deliberately not changed: <what was considered and dropped, with why>
+Old copies of a changed rule: <where, and which are fixed or waiting on you, or "none">
+Last rule drift check: <date>
 Needs you: <anything requiring a decision, or "nothing">
 ```
 

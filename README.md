@@ -83,12 +83,13 @@ Two run across all of them rather than sitting at a step:
 | `agents/researcher.md` | External questions, sourced answers, states what it couldn't verify |
 | `agents/diagnostician.md` | Investigates a production anomaly read-only, returns a ranked hypothesis |
 | `skills/ship/assets/control-band.sh` | Decides which control band a metric reading is in, written into each project |
+| `skills/new-project/assets/rules-freshness.sh` | Optional. Warns a session when its folder's agent rules are out of date |
 | `hooks/guard-bash.sh` | Blocks a short list of genuinely destructive commands |
 | `hooks/guard-tests.sh` | Makes test files read-only while a slice is being implemented, and logs every attempt |
 | `skills/new-project/assets/REVIEW.md.tmpl` | What the critic reviews, what blocks, and what it excludes |
 | `skills/new-project/assets/INTENT.md.tmpl` | What was wanted and why, in the originator's own words, before it becomes requirements |
 | `scripts/check-plugin.sh` | Everything that has to be true before this plugin is committed, as one command |
-| `tests/run-tests.sh` | 49 behavior tests across all three guards and both classifiers. Deterministic, free, run in CI |
+| `tests/run-tests.sh` | 50 behavior tests across both guards, both classifiers, and the rules-freshness warning. Deterministic, free, run in CI |
 | `evals/` | Model-graded cases for the skills themselves. Written, not yet run: see below |
 | `.github/workflows/` | `checks.yml` gates every push. `evals.yml` does not, and says so when it runs nothing |
 | `AGENTS.md` | Context for agents working on this repo, including the constraints that are not preferences |
