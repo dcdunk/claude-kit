@@ -6,7 +6,7 @@ description: Pre-deploy checklist, release, and the post-deploy monitoring windo
   a slice or set of slices is ready to go live, and for operating a release immediately after.
 license: MIT
 metadata:
-  version: 0.15.1
+  version: 0.17.0
   stage: ship
 ---
 
@@ -31,7 +31,7 @@ Do not proceed past any unchecked item. If something is unchecked, say so and st
       need explicit sign-off, said out loud, before continuing.
 - [ ] Secrets and env vars that the new code needs actually exist in the target environment.
       This is the most common cause of a deploy that passes CI and dies in production.
-- [ ] The promotion gate was verified to actually block an unreviewed change (see
+- [ ] The promotion gate was verified to actually block a change that should not pass (see
       `DECISIONS.md` > Pipeline). If it has never been tested, test it now, not after.
 - [ ] Anything risky is behind a flag that can be turned off without a redeploy.
 

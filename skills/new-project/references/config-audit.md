@@ -29,6 +29,20 @@ For every hook in `.claude/settings.json` and any plugin `hooks.json`:
 - [ ] **Timeouts are set.** A hook without one can hang a session.
 - [ ] **You can state what each hook does in one sentence.** If you can't, read it or delete it.
 
+- [ ] **`scripts/rules-freshness.sh` names the right base branch**, if the project uses it. Run
+      it once with that branch: it prints nothing when the rules are current, and says so when it
+      cannot check.
+
+## Rules in one place
+
+- [ ] **`AGENTS.md` has a filled-in Working agreement.** A blank one means every session decides
+      for itself who merges and where work goes.
+- [ ] **No project rule lives only outside the repo.** Check `.claude/settings.local.json`, any
+      agent memories, and scheduled task prompts. Other sessions and other machines never see
+      those, so a rule kept there holds in some sessions and not others.
+- [ ] **The checks are required on the main branch, not just running.** Read the setting back from
+      the repo host rather than trusting that it was saved.
+
 ## MCP servers
 
 For every entry in `.mcp.json`:

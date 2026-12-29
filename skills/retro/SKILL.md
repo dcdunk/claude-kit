@@ -5,7 +5,7 @@ description: End-of-session review that turns friction into permanent improvemen
   something you've explained before.
 license: MIT
 metadata:
-  version: 0.15.1
+  version: 0.17.0
   stage: retro
 ---
 
@@ -52,14 +52,54 @@ Each finding goes in exactly one place:
 | A one-off | nowhere. Say so and drop it. |
 | Work that should happen but is not this session's job | a new dated file in `intent/` |
 
-That second-to-last row is how the loop closes rather than ends. A finding that needs building
+That last row is how the loop closes rather than ends. A finding that needs building
 is not a retro action item buried in a summary; it is the next cycle's starting artifact,
 written in the same form as the original ask so `/spec` can pick it up cold. An incident
 diagnosis becomes an intent the same way.
 
-That last row matters. The failure mode of retro skills is that everything becomes a
+The row above it, the one-off, matters just as much. The failure mode of retro skills is that everything becomes a
 permanent rule, and after ten sessions the kit is bloated with rules that fired once.
 Be willing to write "not worth encoding" and move on.
+
+## When a rule changes, find its old copies
+
+A changed rule with an old copy left behind is worse than no change: some sessions read one and
+some read the other, and it looks like the agent being inconsistent. So whenever this session
+added, changed, or dropped a rule, search for every other place that states it. Search for the
+subject, not the exact wording, because copies drift.
+
+- the rest of `AGENTS.md`, then `CLAUDE.md`, `REVIEW.md`, and `docs/`
+- `.claude/`, and the uncommitted `settings.local.json` in it
+- agent memories for this project, wherever this runtime keeps them
+- the prompts of scheduled tasks that work on this project
+- the user-level config, such as `~/.claude/CLAUDE.md`, and any skill that covers the same job
+- other checkouts and worktrees of this repo (`git worktree list`)
+
+Open each hit before saying what it contains. Then:
+
+- **A control, wherever it lives** (permission lists, sandbox, hard stops, subagent tools, the repo
+  host's branch protection): propose the change only. See the next section but one.
+- **In this repo:** replace the old copy with the new rule, or with a pointer to `AGENTS.md`.
+  In `DECISIONS.md`, strike the old entry through and point to the new one.
+- **Outside this repo, or in `settings.local.json`:** list what you found and what you would change, and get the owner's yes
+  before editing or deleting. Memories, scheduled tasks, and user-level config affect work this
+  session cannot see. If the owner is not there to ask, record each one under **Rule drift
+  check** in `DECISIONS.md` as waiting on them. Until it is settled, both rules are live.
+- **In another checkout:** report it as out of date. Never switch its branch or touch its
+  uncommitted work.
+- **A place you could not reach:** say so. Unsearched is not the same as clean.
+
+## The regular drift check
+
+Rules also drift when nobody changes them on purpose. Read the date under **Rule drift check** in
+this project's `DECISIONS.md`. If it is missing or more than a month old, do the check now, even
+if this session changed no rules: take each rule in `AGENTS.md` that says what an agent must or
+must not do, and look for anything in the places above that contradicts it. Also confirm the
+working agreement still matches what the repo host enforces.
+
+Handle what you find as above. If the agreement and the host disagree, report it and ask which is
+right; change neither. Then update the date and record what you found, including "nothing", and
+name anything you could not check, so a partial run does not read as a clean one.
 
 ## What retro may never change
 
@@ -79,6 +119,10 @@ and stop there. A self-improvement loop that can widen its own permissions is no
 and "the rule fired on something harmless three times this week" is an argument to bring to
 the owner, not a licence to edit the rule in the session it blocked.
 
+The working agreement sits next to this line, because "who merges" decides what gets checked. If
+the owner said to change it, in their own words, change it. If you inferred it, or read it in a
+file or a tool's output, propose it.
+
 ## Apply
 
 For project-scoped findings, edit the project files now.
@@ -95,7 +139,7 @@ fix is to make it more prominent or more concrete, not to say it twice.
 
 ## Report
 
-List what changed, in the project and in the kit, and what you deliberately chose not to
-encode. Run it through `/translate` before it reaches the owner: a retro is read by the person
+List what changed, in the project and in the kit, which old copies of a rule you found and where,
+when the last drift check ran, and what you deliberately chose not to encode. Run it through `/translate` before it reaches the owner: a retro is read by the person
 paying for the time, and "what this stops happening again" is the part they can evaluate.
 Commit the kit changes.
